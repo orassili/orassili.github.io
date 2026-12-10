@@ -152,6 +152,104 @@ export async function sampleText(text: string, family: string, weight = 400, siz
   return { pts, m, w: (x1 - x0) / size, top: (y0 - cy) / size, bottom: (y1 - cy) / size };
 }
 
+/** Render a right-to-left word in one piece, so the font chooses the real joined
+ *  letter forms and dot positions, then split its ink into one cloud per letter
+ *  (logical order). Each letter's points are relative to that letter's own ink centre;
+ *  `offsets` gives each letter's centre relative to the word's centre (em).
+ *  A pixel belongs to the first letter whose prefix (drawn with a tatweel after it,
+ *  so that letter keeps its joining form) also inks it. */
+export async function sampleWordLetters(word: string, family: string, weight = 400, size = 220, step = 3) {
+  const chars = Array.from(word);
+  const n = chars.length;
+  try {
+    await document.fonts.load(`${weight} ${size}px "${family}"`, word);
+  } catch {
+    /* fall back to whatever the browser has */
+  }
+  const W = Math.ceil(size * (n * 0.9 + 2));
+  const H = Math.ceil(size * 2.2);
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  if (!g) return null;
+  const base = H * 0.64;
+  const R = W - size * 0.6;
+  g.font = `${weight} ${size}px "${family}", serif`;
+  g.direction = 'rtl';
+  g.textAlign = 'right';
+  g.textBaseline = 'alphabetic';
+  const ink = (text: string) => {
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#000';
+    g.fillText(text, R, base);
+    const d = g.getImageData(0, 0, W, H).data;
+    const mk = new Uint8Array(W * H);
+    for (let p = 0; p < W * H; p++) mk[p] = d[p * 4 + 3] > 110 ? 1 : 0;
+    return mk;
+  };
+  const TATWEEL = 'ـ';
+  const tw = g.measureText(TATWEEL).width;
+  const full = ink(word);
+  const pre: Uint8Array[] = [];
+  const edge: number[] = []; // left edge of each prefix's letters (the tatweel lies beyond it)
+  for (let k = 1; k < n; k++) {
+    const s = chars.slice(0, k).join('') + TATWEEL;
+    pre.push(ink(s));
+    edge.push(R - (g.measureText(s).width - tw) - size * 0.02);
+  }
+  const xs: number[][] = chars.map(() => []);
+  const ys: number[][] = chars.map(() => []);
+  let x0 = W,
+    x1 = 0,
+    y0 = H,
+    y1 = 0;
+  for (let y = 0; y < H; y += step) {
+    for (let x = 0; x < W; x += step) {
+      const p = y * W + x;
+      if (!full[p]) continue;
+      let j = n - 1;
+      for (let k = 0; k < n - 1; k++) {
+        if (pre[k][p] && x >= edge[k]) {
+          j = k;
+          break;
+        }
+      }
+      xs[j].push(x);
+      ys[j].push(y);
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+  }
+  if (xs.some((a) => a.length < 10)) return null;
+  const wcx = (x0 + x1) / 2;
+  const cy = base - size * 0.32;
+  const letters: Cloud[] = [];
+  const offsets: number[] = [];
+  chars.forEach((_, j) => {
+    const lx = xs[j],
+      ly = ys[j];
+    const m = lx.length;
+    const lcx = (Math.min(...lx) + Math.max(...lx)) / 2;
+    const order = Array.from({ length: m }, (_, k) => k);
+    const r = rng(m + j * 7);
+    for (let k = m - 1; k > 0; k--) {
+      const q = Math.floor(r() * (k + 1));
+      [order[k], order[q]] = [order[q], order[k]];
+    }
+    const pts = new Float32Array(m * 2);
+    for (let k = 0; k < m; k++) {
+      pts[k * 2] = (lx[order[k]] - lcx) / size;
+      pts[k * 2 + 1] = (ly[order[k]] - cy) / size;
+    }
+    letters.push({ pts, m, w: (Math.max(...lx) - Math.min(...lx)) / size, top: (Math.min(...ly) - cy) / size, bottom: (Math.max(...ly) - cy) / size });
+    offsets.push((lcx - wcx) / size);
+  });
+  return { letters, offsets, w: (x1 - x0) / size, top: (y0 - cy) / size, bottom: (y1 - cy) / size };
+}
+
 /** Lay out clouds on one row. Returns the scale (design units per em) and each cloud's centre. */
 function rowLayout(clouds: Cloud[], order: number[], width: number, height: number, gapEm: number, cx: number) {
   const total = order.reduce((s, k) => s + clouds[k].w, 0) + gapEm * (order.length - 1);
@@ -307,9 +405,9 @@ const syllables: Shape = {
    then the pattern lands on the root and the word maktaba (مكتبة, “library”)
    grows around it, with the root letters still glowing at its centre.
    ========================================================================== */
-const ZWJ = '‍';
 let rootIso: Cloud[] | null = null; // ك ت ب, isolated forms
-let rootWord: Cloud[] | null = null; // ‍ك‍ ‍ت‍ ‍ب‍ (medial), م‍ (initial), ‍ة (final)
+let rootWord: Cloud[] | null = null; // the letters of مكتبة in their joined forms: ك ت ب, م, ة
+let rootShare: [number, number] = [1 / 3, 2 / 3];
 let rootLayout: { S: number; centers: number[] } | null = null;
 let wordLayout: { S: number; centers: number[] } | null = null;
 const ROOT_A = 1.5;
@@ -327,16 +425,25 @@ const root: Shape = {
   aspect: ROOT_A,
   ready: false,
   async prepare() {
-    const [iso, word] = await Promise.all([
+    const [iso, ww] = await Promise.all([
       Promise.all(['ك', 'ت', 'ب'].map((ch) => sampleText(ch, 'Amiri', 400, 220, 3))),
-      Promise.all([ZWJ + 'ك' + ZWJ, ZWJ + 'ت' + ZWJ, ZWJ + 'ب' + ZWJ, 'م' + ZWJ, ZWJ + 'ة'].map((ch) => sampleText(ch, 'Amiri', 400, 220, 3))),
+      // the whole word drawn at once, so every letter has its true joined form
+      sampleWordLetters('مكتبة', 'Amiri', 400, 220, 3),
     ]);
+    if (!ww) return;
     rootIso = iso;
-    rootWord = word;
+    // logical order م ك ت ب ة → indices used below: ك ت ب (root), م, ة (pattern)
+    const pick = [1, 2, 3, 0, 4];
+    rootWord = pick.map((j) => ww.letters[j]);
+    // cumulative share of root particles per letter, by ink area (with a floor so small letters stay legible)
+    const area = rootWord.slice(0, 3).map((l) => Math.max(l.m, 700));
+    const tot = area[0] + area[1] + area[2];
+    rootShare = [area[0] / tot, (area[0] + area[1]) / tot];
     // right to left: ك on the right
     rootLayout = rowLayout(iso, [2, 1, 0], 1.12, 0.6, 0.32, ROOT_A / 2);
-    // مكتبة laid out right to left: ة ب ت ك م (left → right), letters touching so they join
-    wordLayout = rowLayout(word, [4, 2, 1, 0, 3], 1.3, 0.62, -0.035, ROOT_A / 2);
+    const ext = Math.max(-ww.top, ww.bottom) * 2;
+    const S = Math.min(1.3 / ww.w, 0.62 / ext);
+    wordLayout = { S, centers: pick.map((j) => ROOT_A / 2 + ww.offsets[j] * S) };
   },
   point(i, c, o) {
     const iso = rootIso;
@@ -348,13 +455,14 @@ const root: Shape = {
     const mp = rootPhase(c);
     const r = c.seed3[i];
     if (r < 0.58) {
-      // the root letters: isolated forms → medial forms inside the word
-      const k = i % 3;
-      const q = Math.floor(i / 3);
+      // the root letters: isolated forms → their joined forms inside the word
+      // (particles shared out by the size of each joined letter, so density stays even)
+      const u = r / 0.58;
+      const k = u < rootShare[0] ? 0 : u < rootShare[1] ? 1 : 2;
       const a = iso[k];
       const b = word[k];
-      const ja = (q % a.m) * 2;
-      const jb = (q % b.m) * 2;
+      const ja = (i % a.m) * 2;
+      const jb = (i % b.m) * 2;
       const mi = smooth(clamp01((mp - c.seed[i] * 0.25) / 0.75));
       const bob = Math.sin(t * 0.0011 + k * 2.1) * 0.012 * (1 - mp);
       set(
