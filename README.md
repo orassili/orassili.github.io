@@ -17,7 +17,6 @@ Almost everything you will want to change is plain text in **`src/data/`**. Edit
 | Name, tagline, bio, email, social links, CV download | `src/data/profile.yaml` |
 | Publications (with abstracts, PDFs, DOIs) | `src/data/publications.yaml` |
 | Talks and posters | `src/data/talks.yaml` |
-| "Lately" news on the home page | `src/data/news.yaml` |
 | Research projects | `src/data/research.yaml` |
 | CV: positions, education, funding, teaching, skills… | `src/data/cv.yaml` |
 | Hobbies, greetings, cities | `src/data/beyond.yaml` |

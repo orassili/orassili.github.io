@@ -40,11 +40,10 @@ positions:
     points:
       - 60 contact hours across Arabic writing, conversation and oral comprehension (LLCER and LEA programmes).
   - period: 2019
-    role: Research Collaborator
-    org: Mohammed V University, with the State University of New York
+    role: Research Assistant
+    org: Mohammed V University
     place: Rabat, Morocco
     city: rabat
-    with: With Yasmine Tachakourt and Tianlin Wang
     points:
       - Statistical learning and word segmentation in mono-, bi-, tri- and quadrilingual speakers.
   - period: 2018 – 2019
@@ -143,21 +142,14 @@ languages:
     level: Intermediate
     value: 0.6
   - name: Czech
-    level: Beginner
-    value: 0.28
-  - name: Italian
     level: Basic
-    value: 0.22
-  - name: Amazigh
-    level: Basic
-    value: 0.22
+    value: 0.25
 
-memberships:
-  - International Speech Communication Association (ISCA)
-  - Society for the Neurobiology of Language (SNL)
-  - Association Francophone de la Communication Parlée (AFCP)
+# Memberships: add a "memberships:" list here later; the section appears on the CV page automatically.
 
 service:
+  - year: 2026
+    text: BrainHack Donostia 2026, volunteer, BCBL, Donostia–San Sebastián
   - year: 2024
     text: Conference on Multilingualism (COM), volunteer, Aix-en-Provence
   - year: 2023

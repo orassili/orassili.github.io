@@ -6,25 +6,29 @@
 
 intro: "Research is only part of the story. Here is what keeps me curious when the EEG caps are drying."
 
-# PLACEHOLDERS: replace with your real hobbies
 hobbies:
-  - title: Your first hobby
-    kicker: Placeholder
-    text: "A line or two about it: why you love it, where you do it, a favourite moment."
-  - title: Your second hobby
-    kicker: Placeholder
-    text: "A line or two about it."
-  - title: Your third hobby
-    kicker: Placeholder
-    text: "A line or two about it."
-
+  - title: Gym
+    kicker: Strength
+    text: "Lifting is my reset button: clear goals, honest progress, and an hour where the only data that matters is the next rep."
+  - title: Cinema
+    kicker: Stories
+    text: "Films in every language I can follow, and a few I can't. Subtitles count as language exposure, right?"
+  - title: Gaming
+    kicker: Play
+    text: "Video games for the stories, the strategy and the people I play with."
+  - title: Travel
+    kicker: Places
+    text: "New cities, new food, and new languages to overhear. Several of them ended up becoming home."
+  - title: Airsoft
+    kicker: Outdoors
+    text: "Teamwork, tactics and a lot of running through the woods."
+  - title: Paintball
+    kicker: Outdoors
+    text: "Airsoft's louder, more colourful cousin. Same teamwork, more paint."
 greetings:
   - word: Salam
     script: سلام
     lang: Darija
-  - word: Azul
-    script: ⴰⵣⵓⵍ
-    lang: Amazigh
   - word: Marhaban
     script: مرحبا
     lang: Arabic
@@ -38,8 +42,6 @@ greetings:
     lang: Basque
   - word: Ahoj
     lang: Czech
-  - word: Ciao
-    lang: Italian
 
 homes:
   - city: Salé · Rabat

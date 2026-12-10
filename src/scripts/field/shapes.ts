@@ -626,10 +626,13 @@ const rhythm: Shape = {
 };
 
 /* ==========================================================================
-   wordorder: Czech "táta líbá mámu" ↔ "mámu líbá táta"; the case endings decide
+   wordorder: Czech "chirurg varuje pacienta" ↔ "pacienta varuje chirurg";
+   the case ending (-a, accusative) decides who does what, not the position
    ========================================================================== */
-const WO_A = 2.2;
-const WO_WORDS = ['táta', 'líbá', 'mámu'];
+const WO_A = 2.6;
+const WO_WORDS = ['chirurg', 'varuje', 'pacienta'];
+// share of each word's width (from the right) that is its case ending
+const WO_ENDING = [0, 0, 0.14];
 let woClouds: Cloud[] | null = null;
 let woA: { S: number; centers: number[] } | null = null;
 let woB: { S: number; centers: number[] } | null = null;
@@ -646,8 +649,8 @@ const wordorder: Shape = {
   ready: false,
   async prepare() {
     woClouds = await Promise.all(WO_WORDS.map((w) => sampleText(w, 'Fraunces Variable', 400, 170, 3)));
-    woA = rowLayout(woClouds, [0, 1, 2], 2.0, 0.42, 0.45, WO_A / 2);
-    woB = rowLayout(woClouds, [2, 1, 0], 2.0, 0.42, 0.45, WO_A / 2);
+    woA = rowLayout(woClouds, [0, 1, 2], 2.45, 0.42, 0.45, WO_A / 2);
+    woB = rowLayout(woClouds, [2, 1, 0], 2.45, 0.42, 0.45, WO_A / 2);
   },
   point(i, c, o) {
     if (!woClouds || !woA || !woB) return scatter.point(i, c, o);
@@ -659,7 +662,7 @@ const wordorder: Shape = {
     const cx = lerp(woA.centers[k], woB.centers[k], sp);
     const lift = k === 0 ? -0.26 : k === 2 ? 0.26 : 0;
     const px = cl.pts[j];
-    const ending = k !== 1 && px > cl.w / 2 - 0.5;
+    const ending = WO_ENDING[k] > 0 && px > cl.w / 2 - cl.w * WO_ENDING[k];
     set(
       o,
       cx + px * S,
@@ -676,10 +679,10 @@ const wordorder: Shape = {
     const s = fs(m, 0.045, 10, 14);
     [0, 2].forEach((k) => {
       const cl = woClouds![k];
-      const cx = lerp(woA!.centers[k], woB!.centers[k], sp) + (cl.w / 2 - 0.25) * woA!.S;
-      txt(g, k === 0 ? 'NOM' : 'ACC', X(m, cx), Y(m, 0.44 + cl.bottom * woA!.S + 0.1), p.warm, s, MONO, 'center', a * settled, 500);
+      const cx = lerp(woA!.centers[k], woB!.centers[k], sp) + (k === 2 ? (cl.w / 2 - cl.w * 0.07) * woA!.S : 0);
+      txt(g, k === 0 ? 'NOM' : 'ACC -a', X(m, cx), Y(m, 0.44 + cl.bottom * woA!.S + 0.1), p.warm, s, MONO, 'center', a * settled, 500);
     });
-    txt(g, '“Dad kisses Mum”, in either order', X(m, WO_A / 2), Y(m, 0.92), p.dim, s, MONO, 'center', a * settled);
+    txt(g, '“The surgeon warns the patient”, in either order', X(m, WO_A / 2), Y(m, 0.92), p.dim, s, MONO, 'center', a * settled);
   },
 };
 

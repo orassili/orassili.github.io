@@ -4,7 +4,7 @@
 #  Shapes: root | wordorder | staff | syllables | stream | rhythm
 # ─────────────────────────────────────────────────────────────
 
-intro: "How do listeners turn a continuous, variable acoustic signal into words, and does the answer depend on the language they speak? My work follows spoken words from the first milliseconds of sound to lexical access, across French, Spanish, Czech and Arabic, and across monolingual, bilingual and multilingual listeners."
+intro: "How do listeners turn a continuous, variable acoustic signal into words and sentences? My work follows spoken language from the first milliseconds of sound to lexical access and comprehension, through prosody, morphology, statistical learning and morphosyntactic cues, in monolingual, bilingual and multilingual listeners. Typologically different languages are my test cases, not the topic: they show which parts of the recognition machinery are universal."
 
 projects:
   - key: roots
@@ -13,7 +13,7 @@ projects:
     period: 2026 – 2028
     place: BCBL · Donostia–San Sebastián
     badge: Juan de la Cierva Fellowship
-    title: Non-concatenative morphology and spoken-word recognition in Arabic
+    title: Morphological structure and spoken-word recognition
     summary: "Arabic builds words by interleaving vowel patterns with a skeleton of consonants: from the root k-t-b come kataba ‘he wrote’, kitāb ‘book’, kātib ‘writer’ and maktab ‘office’. This line investigates how listeners map the unfolding Arabic speech signal onto abstract consonantal roots and vocalic or derivational patterns, and how semantic transparency, phonological overlap and lexical competition shape recognition in first- and second-language speakers. It tests whether models of spoken-word recognition, developed mainly for concatenative languages, generalise to Semitic morphology, and lays the empirical foundation for the SPOKENROOTS research programme."
     questions:
       - How do listeners map unfolding speech onto abstract roots and patterns?
@@ -27,8 +27,8 @@ projects:
     status: 2025 – 2026
     period: 2025 – 2026
     place: Czech Academy of Sciences · Prague
-    title: Word order and morphosyntactic cues in Czech sentence comprehension
-    summary: "Czech has flexible word order and rich case marking, so ‘Táta líbá mámu’ and ‘Mámu líbá táta’ both mean that dad kisses mum: the case ending, not the position, tells you who does what. Using auditory sentence-judgement tasks and EEG with adults and children, this project examines how listeners integrate word order, case marking, gender agreement and verb agreement in real time, and what each cue contributes to comprehension in a morphologically rich language."
+    title: Word order and morphosyntactic cues in sentence comprehension
+    summary: "In languages with flexible word order and rich case marking, the case ending, not the position, tells you who does what: in Czech, ‘Chirurg varuje pacienta’ and ‘Pacienta varuje chirurg’ both mean that the surgeon warns the patient. Using auditory sentence-judgement tasks and EEG with adults and children, this project examines how listeners integrate word order, case marking, gender agreement and verb agreement in real time, and what each cue contributes to comprehension."
     questions:
       - How do listeners weigh word order against case marking and agreement?
       - How does the use of these cues differ between children and adults?
@@ -53,7 +53,7 @@ projects:
     status: PhD project
     period: 2020 – 2024
     place: Laboratoire Parole et Langage · Aix-Marseille University
-    title: The use and processing of accentuation by French listeners
+    title: Prosody, stress and lexical access
     summary: "French has no lexical stress: no two words differ only in where the accent falls. So do French listeners hear stress at all, and do they use it? With behavioural and EEG experiments, I showed that a change in stress position elicits no early automatic brain response (no mismatch negativity), even though listeners discriminate it well when they attend to it. In word recognition, mismatching accentual patterns reduced priming only when words were presented to the left ear, that is, when processing was constrained to the right hemisphere. The project also examined non-native stress processing in French learners of Spanish."
     questions:
       - Is stress position perceived pre-attentively by listeners whose language lacks lexical stress?
@@ -110,5 +110,3 @@ collaborators:
     place: formerly BCBL & Ikerbasque
   - name: Yasmine Tachakourt
     place: Mohammed V University, Rabat
-  - name: Tianlin Wang
-    place: State University of New York

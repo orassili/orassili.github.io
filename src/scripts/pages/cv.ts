@@ -22,8 +22,14 @@ export function initCv({ field }: PageCtx): Cleanup {
   field.setActive(cityIndex(data.cities[data.journey[0]].key));
   field.setProgress(0);
 
+  // The map moves from the header into a pinned stage beside the CV (wide screens)
+  // or behind it (narrow screens, where the canvas is faded so the text stays readable).
+  const canvas = document.getElementById('field');
   let mix = 0;
-  const updateStage = () => (mq.matches ? field.setStage(head) : field.setStage(head, mapStage, mix));
+  const updateStage = () => {
+    field.setStage(head, mapStage, mix);
+    canvas?.classList.toggle('is-dim', mq.matches && mix > 0.5);
+  };
   if (layout) {
     ScrollTrigger.create({
       trigger: layout,
@@ -70,5 +76,8 @@ export function initCv({ field }: PageCtx): Cleanup {
 
   const onMq = () => updateStage();
   mq.addEventListener('change', onMq);
-  return () => mq.removeEventListener('change', onMq);
+  return () => {
+    mq.removeEventListener('change', onMq);
+    canvas?.classList.remove('is-dim');
+  };
 }

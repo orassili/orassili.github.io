@@ -189,12 +189,18 @@ const now = map.cities[map.journey[0]];
           </ul>
         </section>
 
-        <section class="cv-section" aria-labelledby="cv-memberships">
-          <h2 id="cv-memberships" data-scramble>Memberships</h2>
-          <ul class="plain-list" role="list">
-            {cv.memberships.map((m: string) => <li data-reveal>{m}</li>)}
-          </ul>
-        </section>
+        {
+          cv.memberships?.length > 0 && (
+            <section class="cv-section" aria-labelledby="cv-memberships">
+              <h2 id="cv-memberships" data-scramble>Memberships</h2>
+              <ul class="plain-list" role="list">
+                {cv.memberships.map((m: string) => (
+                  <li data-reveal>{m}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
       </div>
 
       <div class="cv-map-col" aria-hidden="true">

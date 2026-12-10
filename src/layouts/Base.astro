@@ -90,7 +90,7 @@ const pageTransition = { forwards: pageAnim, backwards: pageAnim };
         function apply() {
           var saved = null;
           try { saved = localStorage.getItem('theme'); } catch (e) {}
-          var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var dark = saved ? saved === 'dark' : true; // dark by default; the toggle remembers a visitor's choice
           root.dataset.theme = dark ? 'dark' : 'light';
           root.classList.add('js');
         }

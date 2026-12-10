@@ -22,13 +22,13 @@ affiliation:
   address: "Mikeletegi Pasealekua 69, 20009 Donostia–San Sebastián, Gipuzkoa, Spain"
 
 # Which email appears on the site (shown in a way that hides it from spam bots)
-email: outhmanerassili@gmail.com
+email: o.rassili@bcbl.eu
 
 links:
-  scholar: ""
-  orcid: ""
-  researchgate: ""
-  linkedin: ""
+  scholar: "https://scholar.google.com/citations?user=fQad-YgAAAAJ"
+  orcid: "https://orcid.org/0000-0002-5851-8318"
+  researchgate: "https://www.researchgate.net/profile/Outhmane-Rassili-2"
+  linkedin: "https://www.linkedin.com/in/outhmane-rassili-4b5098138"
   bcbl: ""
   bluesky: ""
   x: ""
@@ -41,7 +41,7 @@ updated: December 2026
 
 bio:
   - "I'm a cognitive scientist and psycholinguist. I study how listeners turn the continuous, fleeting speech signal into words, and whether the machinery that does this works the same way across very different languages."
-  - "I am currently a Juan de la Cierva postdoctoral fellow in the Spoken Language group at the Basque Center on Cognition, Brain and Language (BCBL) in Donostia–San Sebastián, working with Efthymia Kapnoula on how Arabic root-and-pattern morphology shapes spoken-word recognition. Before that, I was a postdoctoral researcher at the Institute of Psychology of the Czech Academy of Sciences in Prague, and I did my PhD at the Laboratoire Parole et Langage (Aix-Marseille University) on how French listeners perceive and use word accentuation."
+  - "I am currently a Juan de la Cierva postdoctoral fellow in the Spoken Language group at the Basque Center on Cognition, Brain and Language (BCBL) in Donostia–San Sebastián, working with Efthymia Kapnoula on how morphological structure shapes spoken-word recognition. Before that, I was a postdoctoral researcher at the Institute of Psychology of the Czech Academy of Sciences in Prague, and I did my PhD at the Laboratoire Parole et Langage (Aix-Marseille University) on how listeners perceive and use accentuation."
   - "I combine behavioural experiments, EEG/ERPs, eye-tracking and carefully controlled acoustic stimuli with mixed-effects and Bayesian statistics. Having grown up in multilingual Morocco, I find that language diversity is both my research question and my everyday life."
 
 facts:

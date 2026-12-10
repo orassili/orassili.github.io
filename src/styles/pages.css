@@ -1371,8 +1371,32 @@ body:has(.nav.is-hidden) .pubs-tools {
   .cv-layout {
     grid-template-columns: 1fr;
   }
+  /* the map stays pinned behind the CV as a background while you scroll */
+  .cv-layout {
+    position: relative;
+  }
+  [data-cv-main] {
+    position: relative;
+    z-index: 1;
+  }
   .cv-map-col {
-    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .cv-map {
+    inset: 18% -2% 26% -2%;
+  }
+  .cv-map-caption {
+    left: auto;
+    right: 0;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(6px);
   }
   .skills-grid {
     grid-template-columns: 1fr;

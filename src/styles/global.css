@@ -184,6 +184,11 @@ ol[role='list'] {
   height: 100%;
   z-index: 0;
   pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+/* the field sits behind text (e.g. the CV map on narrow screens) */
+#field.is-dim {
+  opacity: 0.4;
 }
 .grain {
   position: fixed;

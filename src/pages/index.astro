@@ -6,11 +6,8 @@ import SocialLinks from '../components/SocialLinks.astro';
 import portrait from '../assets/portrait.png';
 import profile from '../data/profile.yaml';
 import pubs from '../data/publications.yaml';
-import news from '../data/news.yaml';
 import beyond from '../data/beyond.yaml';
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const md = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 const selected = pubs.filter((p: any) => p.type === 'article' || p.type === 'proceedings').slice(0, 3);
 const linkOf = (p: any) => (p.doi ? `https://doi.org/${p.doi}` : p.url || p.pdf || `/publications/#${p.id}`);
 const first = beyond.greetings[0];
@@ -175,25 +172,6 @@ const wavePath = Array.from({ length: 101 }, (_, k) => {
         </div>
         <div class="about__links"><SocialLinks /></div>
       </div>
-    </div>
-  </section>
-
-  <section class="news section" aria-labelledby="news-title">
-    <div class="container">
-      <div class="sec-head">
-        <span class="kicker">News</span>
-        <h2 id="news-title" data-scramble>Lately</h2>
-      </div>
-      <ul class="news-list" role="list">
-        {
-          news.slice(0, 5).map((n: any, k: number) => (
-            <li data-reveal style={`--d:${k * 0.06}s`}>
-              <time>{n.date}</time>
-              <p set:html={md(n.text)} />
-            </li>
-          ))
-        }
-      </ul>
     </div>
   </section>
 
