@@ -62,25 +62,20 @@ export function initHome({ field }: PageCtx): Cleanup {
   /* ---- greetings in the languages of my life ---- */
   const greet = document.querySelector<HTMLElement>('[data-greet]');
   const word = greet?.querySelector<HTMLElement>('[data-greet-word]');
-  const lang = greet?.querySelector<HTMLElement>('[data-greet-lang]');
-  if (greet && word && lang && !reduced()) {
+  if (greet && word && !reduced()) {
     const list: { word: string; script?: string; lang: string }[] = JSON.parse(greet.dataset.greetings || '[]');
     let k = 0;
     const timer = window.setInterval(() => {
       k = (k + 1) % list.length;
       const g = list[k];
       word.classList.add('is-out');
-      lang.classList.add('is-out');
       window.setTimeout(() => {
         const script = g.script || g.word;
         word.textContent = script;
         word.lang = g.lang === 'Arabic' || g.lang === 'Darija' ? 'ar' : '';
         word.classList.toggle('is-script-arabic', /[؀-ۿ]/.test(script));
         word.classList.toggle('is-script-tifinagh', /[ⴰ-⵿]/.test(script));
-        // a greeting in Arabic script speaks for itself: no language name, no transliteration
-        lang.textContent = g.script ? '' : g.lang;
         word.classList.remove('is-out');
-        lang.classList.remove('is-out');
       }, 480);
     }, 2600);
     cleanups.push(() => clearInterval(timer));

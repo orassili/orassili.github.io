@@ -62,7 +62,6 @@ const scriptClass = (s: string) => (/[؀-ۿ]/.test(s) ? 'arabic' : /[ⴰ-⵿]/.t
               <span class={`w ${scriptClass(g.script || '')}`} lang={g.script && scriptClass(g.script) === 'arabic' ? 'ar' : undefined}>
                 {g.script || g.word}
               </span>
-              {!g.script && <span class="l">{g.lang}</span>}
             </li>
           ))
         }

@@ -28,7 +28,6 @@ const wavePath = Array.from({ length: 101 }, (_, k) => {
     <div class="container hero__inner">
       <p class="hero__greet" data-greet data-greetings={JSON.stringify(beyond.greetings)}>
         <span class="greet-word is-script-arabic" data-greet-word lang="ar">{first.script || first.word}</span>
-        <span class="greet-lang" data-greet-lang>{first.script ? '' : first.lang}</span>
       </p>
       <h1 id="hero-title" class="display hero__name" data-scramble>{profile.name}</h1>
       {profile.nameArabic && <p class="hero__name-ar" lang="ar" dir="rtl">{profile.nameArabic}</p>}
