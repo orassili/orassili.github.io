@@ -1,0 +1,140 @@
+---
+import Base from '../layouts/Base.astro';
+import research from '../data/research.yaml';
+import pubs from '../data/publications.yaml';
+
+const short: Record<string, string> = {
+  roots: 'Arabic roots',
+  czech: 'Czech word order',
+  music: 'Music and speech',
+  accent: 'Stress in French',
+  segmentation: 'Statistical learning',
+  rhythm: 'Rhythm and attention',
+};
+const byId = Object.fromEntries(pubs.map((p: any) => [p.id, p]));
+const linkOf = (p: any) => (p.doi ? `https://doi.org/${p.doi}` : p.url || `/publications/#${p.id}`);
+const external = (p: any) => Boolean(p.doi || p.url);
+const total = research.projects.length;
+---
+
+<Base
+  page="research"
+  title="Research"
+  description="Research by Outhmane Rassili on spoken-word recognition, prosody, Arabic morphology, Czech sentence processing and statistical learning, using behavioural methods and EEG."
+>
+  <header class="page-head">
+    <div class="container page-head__grid">
+      <div>
+        <span class="kicker">Research</span>
+        <h1 class="h1" data-scramble>From sound to <em>meaning</em>, across languages.</h1>
+        <p class="lead">{research.intro}</p>
+        <div class="page-head__meta">
+          <span class="chip">{total} lines of work</span>
+          <span class="chip">French · Spanish · Czech · Arabic</span>
+        </div>
+      </div>
+      <div class="page-head__stage" data-head-stage aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <section class="section" style="padding-top: 0" aria-label="Projects">
+    <div class="container research-layout" data-research-layout>
+      <div>
+        {
+          research.projects.map((p: any, k: number) => (
+            <article class="project" id={p.key} data-shape={p.shape} data-name={short[p.key] || p.title}>
+              <div class="project__visual" aria-hidden="true" />
+              <div class="project__meta">
+                <span class="project__status">
+                  {String(k + 1).padStart(2, '0')} · {p.status === p.period ? p.period : `${p.status} · ${p.period}`}
+                </span>
+                <span>{p.place}</span>
+                {p.badge && <span class="badge">{p.badge}</span>}
+              </div>
+              <h2 data-scramble>{p.title}</h2>
+              <p class="project__summary">{p.summary}</p>
+              <ul class="project__questions" role="list">
+                {p.questions.map((q: string) => (
+                  <li>{q}</li>
+                ))}
+              </ul>
+              <div class="project__foot">
+                <ul class="chip-list" role="list" aria-label="Methods">
+                  {p.methods.map((m: string) => (
+                    <li class="chip">{m}</li>
+                  ))}
+                </ul>
+                {p.pubs.length > 0 && (
+                  <ul class="project__pubs" role="list" aria-label="Related publications">
+                    {p.pubs
+                      .map((id: string) => byId[id])
+                      .filter(Boolean)
+                      .map((pb: any) => (
+                        <li>
+                          <a href={linkOf(pb)} {...(external(pb) ? { target: '_blank', rel: 'noopener' } : {})}>
+                            <span class="yr">{pb.type === 'in-prep' ? 'in prep' : pb.year}</span>
+                            <span>{pb.title}</span>
+                          </a>
+                        </li>
+                      ))}
+                  </ul>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+      <div class="research-stage-col" aria-hidden="true">
+        <div class="research-stage-sticky">
+          <div class="research-stage" data-research-stage></div>
+          <div class="research-stage-label">
+            <span data-label-num>01 / {String(total).padStart(2, '0')}</span>
+            <span data-label-name>{short[research.projects[0].key]}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="methods-title" style="padding-top: 0">
+    <div class="container">
+      <div class="sec-head">
+        <span class="kicker">Toolkit</span>
+        <h2 id="methods-title" data-scramble>Methods</h2>
+      </div>
+      <div class="methods-grid">
+        {
+          research.methods.map((g: any, k: number) => (
+            <div class="method-card" data-reveal style={`--d:${k * 0.07}s`}>
+              <h3>{g.group}</h3>
+              <ul role="list">
+                {g.items.map((it: string) => (
+                  <li>{it}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="collab-title" style="padding-top: 0">
+    <div class="container">
+      <div class="sec-head">
+        <span class="kicker">With</span>
+        <h2 id="collab-title" data-scramble>Collaborators</h2>
+      </div>
+      <ul class="people" role="list">
+        {
+          research.collaborators.map((c: any, k: number) => (
+            <li data-reveal style={`--d:${(k % 4) * 0.05}s`}>
+              <strong>{c.name}</strong>
+              <span>{c.place}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>

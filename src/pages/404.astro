@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base page="404" title="Nonword detected" description="This page is not in the lexicon.">
+  <section class="nf container" style="position: relative">
+    <div class="nf__stage" data-nf-stage aria-hidden="true"></div>
+    <div class="nf__text">
+      <span class="kicker">Error 404 · Lexical decision</span>
+      <h1 data-scramble>Nonword detected.</h1>
+      <p>
+        Your ears are fine: this page just isn't in the lexicon. Like <em>blick</em>, it sounds like it could exist, but it doesn't.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="/">Back home <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn" href="/publications/">Publications</a>
+      </div>
+    </div>
+  </section>
+</Base>

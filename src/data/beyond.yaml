@@ -1,0 +1,60 @@
+# ─────────────────────────────────────────────────────────────
+#  "Beyond the lab". Add your hobbies under `hobbies`.
+#  image is optional: put the photo in src/assets/beyond/ and
+#  write its file name, e.g. image: hiking.jpg
+# ─────────────────────────────────────────────────────────────
+
+intro: "Research is only part of the story. Here is what keeps me curious when the EEG caps are drying."
+
+# PLACEHOLDERS: replace with your real hobbies
+hobbies:
+  - title: Your first hobby
+    kicker: Placeholder
+    text: "A line or two about it: why you love it, where you do it, a favourite moment."
+  - title: Your second hobby
+    kicker: Placeholder
+    text: "A line or two about it."
+  - title: Your third hobby
+    kicker: Placeholder
+    text: "A line or two about it."
+
+greetings:
+  - word: Salam
+    script: سلام
+    lang: Darija
+  - word: Azul
+    script: ⴰⵣⵓⵍ
+    lang: Amazigh
+  - word: Marhaban
+    script: مرحبا
+    lang: Arabic
+  - word: Bonjour
+    lang: French
+  - word: Hello
+    lang: English
+  - word: Hola
+    lang: Spanish
+  - word: Kaixo
+    lang: Basque
+  - word: Ahoj
+    lang: Czech
+  - word: Ciao
+    lang: Italian
+
+homes:
+  - city: Salé · Rabat
+    country: Morocco
+    years: where it began
+    note: Where I grew up surrounded by languages, studied linguistics, and wrote a BA thesis on Moroccan multilingualism.
+  - city: Donostia–San Sebastián
+    country: Basque Country, Spain
+    years: 2018 – 19 · 2026 –
+    note: Where I first trained in the neuroscience of language, and where I came back to build my own research line.
+  - city: Aix-en-Provence
+    country: France
+    years: 2020 – 2024
+    note: Four years of PhD, prosody and EEG under the Provençal sun.
+  - city: Prague
+    country: Czech Republic
+    years: 2025 – 2026
+    note: Czech word order, music and speech, and a new language to learn.

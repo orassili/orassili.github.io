@@ -1,0 +1,55 @@
+# ─────────────────────────────────────────────────────────────
+#  Your profile. Edit the text here and the whole site updates.
+#  Empty links ("") are simply hidden on the site.
+# ─────────────────────────────────────────────────────────────
+
+name: Outhmane Rassili
+suffix: PhD
+# Optional: your name in Arabic script, shown under the name on the home page
+nameArabic: ""
+
+role: Postdoctoral researcher · Juan de la Cierva Fellow
+disciplines: [Psycholinguist, Neurolinguist, Cognitive scientist]
+tagline: "I study how the brain turns sound into words, and whether it does it the same way across languages."
+
+affiliation:
+  name: Basque Center on Cognition, Brain and Language
+  short: BCBL
+  url: https://www.bcbl.eu
+  group: Spoken Language group
+  groupUrl: https://www.bcbl.eu/en/research/research-groups/spoken-language
+  city: Donostia–San Sebastián, Spain
+  address: "Mikeletegi Pasealekua 69, 20009 Donostia–San Sebastián, Gipuzkoa, Spain"
+
+# Which email appears on the site (shown in a way that hides it from spam bots)
+email: outhmanerassili@gmail.com
+
+links:
+  scholar: ""
+  orcid: ""
+  researchgate: ""
+  linkedin: ""
+  bcbl: ""
+  bluesky: ""
+  x: ""
+  github: ""
+
+# Path of the CV PDF visitors can download, e.g. /cv/Outhmane_Rassili_CV.pdf (file goes in public/cv/)
+cvPdf: ""
+
+updated: December 2026
+
+bio:
+  - "I'm a cognitive scientist and psycholinguist. I study how listeners turn the continuous, fleeting speech signal into words, and whether the machinery that does this works the same way across very different languages."
+  - "I am currently a Juan de la Cierva postdoctoral fellow in the Spoken Language group at the Basque Center on Cognition, Brain and Language (BCBL) in Donostia–San Sebastián, working with Efthymia Kapnoula on how Arabic root-and-pattern morphology shapes spoken-word recognition. Before that, I was a postdoctoral researcher at the Institute of Psychology of the Czech Academy of Sciences in Prague, and I did my PhD at the Laboratoire Parole et Langage (Aix-Marseille University) on how French listeners perceive and use word accentuation."
+  - "I combine behavioural experiments, EEG/ERPs, eye-tracking and carefully controlled acoustic stimuli with mixed-effects and Bayesian statistics. Having grown up in multilingual Morocco, I find that language diversity is both my research question and my everyday life."
+
+facts:
+  - label: Now
+    value: Juan de la Cierva Fellow, BCBL (2026–2028)
+  - label: Before
+    value: Postdoc, Czech Academy of Sciences, Prague
+  - label: PhD
+    value: Cognitive Science, Aix-Marseille University (2024)
+  - label: Speaks
+    value: Darija · Arabic · French · English · Spanish

@@ -1,0 +1,100 @@
+---
+import Icon from './Icon.astro';
+import profile from '../data/profile.yaml';
+
+const reversed = profile.email ? profile.email.split('').reverse().join('') : '';
+const year = new Date().getFullYear();
+const elsewhere = [
+  ['scholar', 'Google Scholar'],
+  ['orcid', 'ORCID'],
+  ['researchgate', 'ResearchGate'],
+  ['linkedin', 'LinkedIn'],
+  ['bcbl', 'BCBL profile'],
+  ['bluesky', 'Bluesky'],
+  ['x', 'X'],
+  ['github', 'GitHub'],
+].filter(([k]) => profile.links?.[k]);
+---
+
+<footer class="footer" id="contact">
+  <div class="container">
+    <div class="footer__cta">
+      <h2 data-scramble>Let's talk about <em>speech</em>, words and brains.</h2>
+      {
+        reversed && (
+          <div class="footer__email">
+            <a class="email-btn" href="#contact" data-email={reversed}>
+              <span data-email-text>Write to me</span>
+              <Icon name="arrow-up-right" />
+            </a>
+            <p class="email-hint">
+              <button type="button" class="link-btn" data-copy-email>Copy address</button> · Collaborations, students, questions
+            </p>
+          </div>
+        )
+      }
+    </div>
+    <div class="footer__grid">
+      <div>
+        <h3>Based at</h3>
+        <address>
+          <a href={profile.affiliation.url} target="_blank" rel="noopener">{profile.affiliation.name}</a><br />
+          {profile.affiliation.group}<br />
+          {profile.affiliation.city}
+        </address>
+      </div>
+      <div>
+        <h3>Pages</h3>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/research/">Research</a></li>
+          <li><a href="/publications/">Publications</a></li>
+          <li><a href="/cv/">CV</a></li>
+          <li><a href="/beyond/">Beyond the lab</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Elsewhere</h3>
+        {
+          elsewhere.length > 0 ? (
+            <ul>
+              {elsewhere.map(([k, label]) => (
+                <li>
+                  <a href={profile.links[k]} target="_blank" rel="noopener me">
+                    {label} ↗
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="muted">Profile links coming soon.</p>
+          )
+        }
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© {year} {profile.name} · Updated {profile.updated}</span>
+      <span>Donostia–San Sebastián</span>
+      <a href="#main" class="to-top" data-to-top>Back to top <Icon name="arrow-up" class="" /></a>
+    </div>
+  </div>
+</footer>
+
+<style is:global>
+  .link-btn {
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: var(--fg-2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--line-strong);
+  }
+  .link-btn:hover {
+    color: var(--fg);
+  }
+  .to-top svg {
+    width: 14px;
+    height: 14px;
+  }
+</style>

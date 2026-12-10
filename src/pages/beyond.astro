@@ -1,0 +1,98 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import beyond from '../data/beyond.yaml';
+
+// Photos for hobbies live in src/assets/beyond/ and are referenced by file name in beyond.yaml
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/beyond/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const photoOf = (name?: string) => (name ? photos[`../assets/beyond/${name}`]?.default : undefined);
+const scriptClass = (s: string) => (/[؀-ۿ]/.test(s) ? 'arabic' : /[ⴰ-⵿]/.test(s) ? 'tifinagh' : '');
+---
+
+<Base page="beyond" title="Beyond the lab" description="Outhmane Rassili outside the lab: hobbies, languages and the cities he has called home.">
+  <header class="page-head">
+    <div class="container page-head__grid">
+      <div>
+        <span class="kicker">Beyond the lab</span>
+        <h1 class="h1" data-scramble>A life between <em>languages</em>.</h1>
+        <p class="lead">{beyond.intro}</p>
+      </div>
+      <div class="page-head__stage" data-head-stage aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <section class="section" style="padding-top: 0" aria-labelledby="hobbies-title">
+    <div class="container">
+      <div class="sec-head">
+        <span class="kicker">Off the clock</span>
+        <h2 id="hobbies-title" data-scramble>What I do for fun</h2>
+      </div>
+      <ul class="hobbies" role="list">
+        {
+          beyond.hobbies.map((h: any, k: number) => {
+            const img = photoOf(h.image);
+            return (
+              <li class="hobby" data-tilt data-reveal style={`--d:${k * 0.08}s`}>
+                {img && (
+                  <div class="hobby__img">
+                    <Image src={img} alt={h.alt || h.title} widths={[400, 700]} sizes="(max-width: 640px) 90vw, 30vw" />
+                  </div>
+                )}
+                <span class="kicker kicker--plain">{h.kicker}</span>
+                <h3>{h.title}</h3>
+                <p>{h.text}</p>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 0" aria-labelledby="hello-title">
+    <div class="container">
+      <div class="sec-head">
+        <span class="kicker">Everyday multilingualism</span>
+        <h2 id="hello-title" data-scramble>{beyond.greetings.length} ways I say hello</h2>
+      </div>
+      <ul class="greetings" role="list">
+        {
+          beyond.greetings.map((g: any) => (
+            <li class="greeting" tabindex="0">
+              <span class={`w ${scriptClass(g.script || '')}`} lang={g.script && scriptClass(g.script) === 'arabic' ? 'ar' : undefined}>
+                {g.script || g.word}
+              </span>
+              <span class="l">
+                {g.lang}
+                {g.script && ` · ${g.word.toLowerCase()}`}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 0" aria-labelledby="homes-title">
+    <div class="container">
+      <div class="sec-head">
+        <span class="kicker">Places</span>
+        <h2 id="homes-title" data-scramble>Cities I've called home</h2>
+      </div>
+      <ol class="homes" role="list">
+        {
+          beyond.homes.map((h: any, k: number) => (
+            <li data-reveal style={`--d:${k * 0.08}s`}>
+              <span class="n">{String(k + 1).padStart(2, '0')}</span>
+              <h3>{h.city}</h3>
+              <span class="yrs">
+                {h.country} · {h.years}
+              </span>
+              <p>{h.note}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,146 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import profile from '../data/profile.yaml';
+import { getImage } from 'astro:assets';
+import portrait from '../assets/portrait.png';
+
+import '@fontsource-variable/fraunces/full.css';
+import '@fontsource-variable/fraunces/full-italic.css';
+import '@fontsource-variable/ibm-plex-sans/index.css';
+import '@fontsource/ibm-plex-sans-arabic/400.css';
+import '@fontsource/ibm-plex-sans-arabic/500.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/amiri/400.css';
+import '@fontsource/noto-sans-tifinagh/400.css';
+import 'lenis/dist/lenis.css';
+import '../styles/global.css';
+import '../styles/pages.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  page: string;
+  bodyClass?: string;
+}
+const { title, description, page, bodyClass = '' } = Astro.props;
+
+const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name}, PhD · Psycholinguist & Neurolinguist`;
+const desc =
+  description ??
+  `${profile.name} is a psycholinguist and neurolinguist at the Basque Center on Cognition, Brain and Language (BCBL), studying how listeners turn speech into words across languages.`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+// social preview: a square crop of the portrait, generated at build time
+const og = await getImage({ src: portrait, width: 800, height: 800, fit: 'cover', position: 'top', format: 'jpg', quality: 82 });
+const ogImage = new URL(og.src, Astro.site);
+
+const sameAs = Object.values(profile.links ?? {}).filter(Boolean);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  honorificSuffix: profile.suffix,
+  jobTitle: 'Postdoctoral Researcher',
+  url: Astro.site?.toString(),
+  image: ogImage.toString(),
+  affiliation: { '@type': 'Organization', name: profile.affiliation.name, url: profile.affiliation.url },
+  alumniOf: [
+    { '@type': 'CollegeOrUniversity', name: 'Aix-Marseille University' },
+    { '@type': 'CollegeOrUniversity', name: 'University of the Basque Country' },
+    { '@type': 'CollegeOrUniversity', name: 'Mohammed V University' },
+  ],
+  knowsAbout: ['Psycholinguistics', 'Neurolinguistics', 'Speech perception', 'Spoken-word recognition', 'Arabic morphology', 'Prosody', 'EEG', 'Multilingualism'],
+  sameAs,
+};
+
+const pageAnim = {
+  old: { name: 'page-out', duration: '0.42s', easing: 'cubic-bezier(0.7, 0, 0.84, 0)', fillMode: 'both' },
+  new: { name: 'page-in', duration: '0.9s', easing: 'cubic-bezier(0.16, 1, 0.3, 1)', delay: '0.12s', fillMode: 'both' },
+};
+const pageTransition = { forwards: pageAnim, backwards: pageAnim };
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <meta name="author" content={profile.name} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#090c1a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={desc} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        function apply() {
+          var saved = null;
+          try { saved = localStorage.getItem('theme'); } catch (e) {}
+          var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          root.dataset.theme = dark ? 'dark' : 'light';
+          root.classList.add('js');
+        }
+        apply();
+        document.addEventListener('astro:after-swap', apply);
+      })();
+    </script>
+    <ClientRouter />
+  </head>
+  <body class={bodyClass} data-page={page}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <canvas id="field" transition:persist="field" aria-hidden="true"></canvas>
+    <div class="grain" transition:persist="grain" aria-hidden="true"></div>
+    <div class="nav-progress" transition:persist="nav-progress" aria-hidden="true"></div>
+    <Nav current={page} />
+    <main id="main" class="site-main" transition:animate={pageTransition}>
+      <slot />
+    </main>
+    <Footer />
+    <div class="toast" role="status" aria-live="polite" transition:persist="toast">
+      <Icon name="check" />
+      <span data-toast-text>Copied</span>
+    </div>
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  #field {
+    view-transition-name: field;
+  }
+  .grain {
+    view-transition-name: grain;
+  }
+  .nav {
+    view-transition-name: nav;
+  }
+  ::view-transition-old(field),
+  ::view-transition-old(grain),
+  ::view-transition-old(nav) {
+    display: none;
+  }
+  ::view-transition-new(field),
+  ::view-transition-new(grain),
+  ::view-transition-new(nav),
+  ::view-transition-group(field),
+  ::view-transition-group(grain),
+  ::view-transition-group(nav) {
+    animation: none;
+  }
+</style>

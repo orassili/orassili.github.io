@@ -1,0 +1,113 @@
+# ─────────────────────────────────────────────────────────────
+#  Publications. Newest first. To add a paper, copy a block,
+#  paste it at the top and change the fields.
+#
+#  type:    article | proceedings | thesis | in-prep
+#  topics:  prosody | eeg | word-recognition | multilingualism |
+#           statistical-learning | rhythm | morphosyntax | morphology
+#  pdf:     a free-to-read copy (preprint, accepted manuscript, open access)
+# ─────────────────────────────────────────────────────────────
+
+- id: rassili2024bandl
+  type: article
+  year: 2024
+  authors: ["Rassili, O.", "Michelas, A.", "Dufour, S."]
+  title: "On the perception of stress position by French listeners: An EEG investigation"
+  venue: Brain and Language
+  volume: "251"
+  pages: "105393"
+  doi: 10.1016/j.bandl.2024.105393
+  pdf: https://www.sciencedirect.com/science/article/am/pii/S0093934X24000166
+  pdfLabel: Accepted manuscript
+  topics: [prosody, eeg]
+  abstract: "In this EEG study, we examined the ability of French listeners to perceive and use the position of stress in a discrimination task. Event-Related-Potentials (ERPs) were recorded while participants performed a same-different task. Different stimuli diverged either in one phoneme (e.g., /ʒy'ʁi/-/ʒy'ʁɔ̃/) or in stress position (e.g., /ʒy'ʁi/-/'ʒyʁi/). Although participants reached 93% of correct responses, ERP results indicated that a change in stress position was not detected while a change in one phoneme elicited a MisMatchNegativity (MMN) response. It results that in the early moments of speech processing, stimuli that are phonemically identical but that differ in stress position are perceived as being strictly similar. We concluded that the good performance observed in behavioral responses on stress position contrasts are due to attentional/decisional processes linked to discrimination tasks, and not to automatic and unconscious processes involved in stress position processing."
+
+- id: tachakourt2023ijm
+  type: article
+  year: 2023
+  authors: ["Tachakourt, Y.", "Rassili, O."]
+  title: "More cues or more languages? Word segmentation using statistical learning in multilinguals, bilinguals, and monolinguals"
+  venue: International Journal of Multilingualism
+  volume: "21"
+  issue: "4"
+  pages: "2165–2181"
+  doi: 10.1080/14790718.2023.2239836
+  topics: [statistical-learning, multilingualism]
+  abstract: "This study aims to extend statistical learning (SL) research to multilinguals and provide an insight into what could facilitate word segmentation. We studied how the number of cues available in the input as well as the number of languages spoken influence SL and word segmentation. We used two SL tasks: one involving the tracking of transitional probabilities (TPs) between syllables of words, and another involving the tracking of two congruent cues — syllables and tones — in an artificial tone language. Data was collected from monolinguals, bilinguals, trilinguals, and quadrilinguals. Our results indicate that all language groups demonstrated similar SL capacity when segmenting words using TPs of syllables. However, when an additional cue was added, bilinguals, trilinguals, and quadrilinguals outperformed monolinguals. Interestingly, quadrilinguals also outperformed bilinguals. Performance was best for all groups when the input afforded two cues. This study suggests that while experience with multiple languages does not affect core SL ability, it enhances the tracking of multiple cues. The study further indicates that SL is affected by the number of cues available in the input as we found that performance was facilitated by the presence of two congruent cues."
+
+- id: rassili2023jasael
+  type: article
+  year: 2023
+  authors: ["Rassili, O.", "Michelas, A.", "Dufour, S."]
+  title: "Does accentual variation in the pronunciation of French words influence their recognition? It depends on the ear of presentation"
+  venue: JASA Express Letters
+  volume: "3"
+  issue: "3"
+  pages: "035204"
+  doi: 10.1121/10.0017516
+  pdf: https://doi.org/10.1121/10.0017516
+  pdfLabel: Open access
+  topics: [prosody, word-recognition]
+  abstract: "This repetition priming study examined how word accentual variation in French is represented and processed during spoken word recognition. Mismatched primes in the accentual pattern were less effective than matched primes in facilitating target word recognition when the targets were presented in the left ear but not in the right ear. This indicates that in French, the accentual pattern of words influences their recognition when processing is constrained in the right hemisphere. This study pleads in favor of two memory systems, the one retaining words in an abstract format and the other retaining words in their various forms."
+
+- id: rassili2023icphs
+  type: proceedings
+  year: 2023
+  authors: ["Rassili, O.", "Michelas, A.", "Dufour, S."]
+  title: "To what extent do French listeners perceive differences in accent location within words? An EEG investigation"
+  venue: Proceedings of the 20th International Congress of Phonetic Sciences (ICPhS 2023)
+  place: Prague, Czech Republic
+  url: https://hal.science/hal-04380047
+  pdf: https://www.internationalphoneticassociation.org/icphs-proceedings/ICPhS2023/full_papers/107.pdf
+  pdfLabel: Full paper
+  topics: [prosody, eeg]
+  abstract: "In this study, we provided a more in-depth examination of the ability of French listeners to perceive and use the location of accent in a discrimination task. Event-related potentials (ERPs) were recorded while participants performed a same-different task. Different stimuli diverged either in one phoneme (e.g., /'ʒyʁi/-/'ʒyʁɔ̃/) or in accent location (e.g., /'ʒyʁi/-/ʒy'ʁi/). Although participants reached 90% of correct responses, ERP results indicated that a change in accent location was not detected while a change in one phoneme was detected in two time windows, the first between 400 and 500 ms, and the second between 500 and 650 ms after target onset. It results that in the early moments of speech processing, stimuli that are phonemically identical but that differ in accent location are perceived as being strictly similar. The good performance observed in behavioral responses was interpreted in relation to attentional processes."
+
+- id: rassili2020ejn
+  type: article
+  year: 2020
+  authors: ["Rassili, O.", "Ordin, M."]
+  title: "The effect of regular rhythm on the perception of linguistic and non-linguistic auditory input"
+  venue: European Journal of Neuroscience
+  volume: "55"
+  issue: "11–12"
+  pages: "3365–3372"
+  doi: 10.1111/ejn.15029
+  pdf: https://hal.science/hal-04448571v1/file/MS_draft_Complete_R2_edited.pdf
+  pdfLabel: Author manuscript
+  topics: [rhythm]
+  abstract: "Regular distribution of auditory stimuli over time can facilitate perception and attention. However, such effects have to date only been observed in separate studies using either linguistic or non-linguistic materials. This has made it difficult to compare the effects of rhythmic regularity on attention across domains. The current study was designed to provide an explicit within-subject comparison of reaction times and accuracy in an auditory target-detection task using sequences of regularly and irregularly distributed syllables (linguistic material) and environmental sounds (non-linguistic material). We explored how reaction times and accuracy were modulated by regular and irregular rhythms in a sound- (non-linguistic) and syllable-monitoring (linguistic) task performed by native Spanish speakers (N = 25). Surprisingly, we did not observe that regular rhythm exerted a facilitatory effect on reaction times or accuracy. Further exploratory analysis showed that targets that appear later in sequences of syllables and sounds are identified more quickly. In late targets, reaction times in stimuli with a regular rhythm were lower than in stimuli with irregular rhythm for linguistic material, but not for non-linguistic material. The difference in reaction times on stimuli with regular and irregular rhythm for late targets was also larger for linguistic than for non-linguistic material. This suggests a modulatory effect of rhythm on linguistic stimuli only once the percept of temporal isochrony has been established. We suggest that temporal isochrony modulates attention to linguistic more than to non-linguistic stimuli because the human auditory system is tuned to process speech. The results, however, need to be further tested in confirmatory studies."
+
+- id: rassili2024phd
+  type: thesis
+  year: 2024
+  authors: ["Rassili, O."]
+  title: "The use and processing of word accentuation by French listeners"
+  venue: Doctoral thesis, Aix-Marseille University
+  note: "Supervised by Sophie Dufour and Amandine Michelas · defended 26 September 2024"
+  topics: [prosody, eeg, word-recognition]
+
+- id: rassili2019msc
+  type: thesis
+  year: 2019
+  authors: ["Rassili, O."]
+  title: "The facilitatory effect of regular rhythm in the perception of linguistic and non-linguistic sounds by Basque-Spanish bilinguals"
+  venue: Master's thesis, University of the Basque Country (UPV/EHU) & BCBL
+  note: "Supervised by Mikhail Ordin and Efthymia Kapnoula"
+  topics: [rhythm, multilingualism]
+
+- id: dostalkova-inprep
+  type: in-prep
+  year: 2026
+  authors: ["Dostálková, E.", "Rassili, O."]
+  title: "Word order cue processing in Czech adults and children: An EEG study"
+  venue: In preparation
+  topics: [morphosyntax, eeg]
+
+- id: rassili-inprep-czech
+  type: in-prep
+  year: 2026
+  authors: ["Rassili, O."]
+  title: "The neural correlates of word order and gender agreement processing in adult Czech sentence comprehension"
+  venue: In preparation
+  topics: [morphosyntax, eeg]

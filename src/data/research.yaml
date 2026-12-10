@@ -1,0 +1,114 @@
+# ─────────────────────────────────────────────────────────────
+#  Research page. Each project has a "shape": the form the
+#  particles take when the visitor reaches that project.
+#  Shapes: root | wordorder | staff | syllables | stream | rhythm
+# ─────────────────────────────────────────────────────────────
+
+intro: "How do listeners turn a continuous, variable acoustic signal into words, and does the answer depend on the language they speak? My work follows spoken words from the first milliseconds of sound to lexical access, across French, Spanish, Czech and Arabic, and across monolingual, bilingual and multilingual listeners."
+
+projects:
+  - key: roots
+    shape: root
+    status: Current
+    period: 2026 – 2028
+    place: BCBL · Donostia–San Sebastián
+    badge: Juan de la Cierva Fellowship
+    title: Non-concatenative morphology and spoken-word recognition in Arabic
+    summary: "Arabic builds words by interleaving vowel patterns with a skeleton of consonants: from the root k-t-b come kataba ‘he wrote’, kitāb ‘book’, kātib ‘writer’ and maktab ‘office’. This line investigates how listeners map the unfolding Arabic speech signal onto abstract consonantal roots and vocalic or derivational patterns, and how semantic transparency, phonological overlap and lexical competition shape recognition in first- and second-language speakers. It tests whether models of spoken-word recognition, developed mainly for concatenative languages, generalise to Semitic morphology, and lays the empirical foundation for the SPOKENROOTS research programme."
+    questions:
+      - How do listeners map unfolding speech onto abstract roots and patterns?
+      - How do semantic transparency and phonological overlap affect lexical competition?
+      - Do first- and second-language listeners of Arabic recognise words the same way?
+    methods: [Behavioural experiments, Eye-tracking, EEG / ERP, Controlled spoken materials]
+    pubs: []
+
+  - key: czech
+    shape: wordorder
+    status: 2025 – 2026
+    period: 2025 – 2026
+    place: Czech Academy of Sciences · Prague
+    title: Word order and morphosyntactic cues in Czech sentence comprehension
+    summary: "Czech has flexible word order and rich case marking, so ‘Táta líbá mámu’ and ‘Mámu líbá táta’ both mean that dad kisses mum: the case ending, not the position, tells you who does what. Using auditory sentence-judgement tasks and EEG with adults and children, this project examines how listeners integrate word order, case marking, gender agreement and verb agreement in real time, and what each cue contributes to comprehension in a morphologically rich language."
+    questions:
+      - How do listeners weigh word order against case marking and agreement?
+      - How does the use of these cues differ between children and adults?
+    methods: [Auditory sentence judgement, EEG / ERP, Adults and children, Cluster-based statistics]
+    pubs: [dostalkova-inprep, rassili-inprep-czech]
+
+  - key: music
+    shape: staff
+    status: 2025 – 2026
+    period: 2025 – 2026
+    place: Czech Academy of Sciences · Prague
+    title: Musical expertise and the perception of speech-sound contrasts
+    summary: "Does musical training sharpen the ear for speech? This project examines whether musical expertise facilitates the perception of segmental and prosodic contrasts, such as vowel identity and pitch-contour changes. Stimuli were built in Praat with matched consonantal onsets and normalised duration, F0 and intensity, to isolate the contribution of auditory expertise to speech-sound processing and plasticity."
+    questions:
+      - Do musicians perceive vowel and pitch-contour contrasts differently?
+      - Which acoustic dimensions does musical training tune?
+    methods: [Acoustic stimulus design (Praat), Speech-sound contrasts, Auditory plasticity]
+    pubs: []
+
+  - key: accent
+    shape: syllables
+    status: PhD project
+    period: 2020 – 2024
+    place: Laboratoire Parole et Langage · Aix-Marseille University
+    title: The use and processing of accentuation by French listeners
+    summary: "French has no lexical stress: no two words differ only in where the accent falls. So do French listeners hear stress at all, and do they use it? With behavioural and EEG experiments, I showed that a change in stress position elicits no early automatic brain response (no mismatch negativity), even though listeners discriminate it well when they attend to it. In word recognition, mismatching accentual patterns reduced priming only when words were presented to the left ear, that is, when processing was constrained to the right hemisphere. The project also examined non-native stress processing in French learners of Spanish."
+    questions:
+      - Is stress position perceived pre-attentively by listeners whose language lacks lexical stress?
+      - Are accentual patterns stored in the mental lexicon, and in which hemisphere do they matter?
+      - How do French learners of Spanish process non-native stress contrasts?
+    methods: [EEG / ERP (MMN), Repetition priming, Dichotic / lateralised presentation, Mixed-effects models]
+    pubs: [rassili2024bandl, rassili2023jasael, rassili2023icphs, rassili2024phd]
+
+  - key: segmentation
+    shape: stream
+    status: 2019
+    period: 2019
+    place: Mohammed V University · Rabat
+    title: Statistical learning and word segmentation in multilinguals
+    summary: "Speech has no spaces between words; one way learners find them is by tracking which syllables tend to follow each other. With artificial-language tasks, we compared monolingual, bilingual, trilingual and quadrilingual speakers using syllable transitional probabilities alone or combined with tones. All groups segmented words equally well from syllables alone, but when a second, congruent cue was available, multilingual speakers outperformed monolinguals, and quadrilinguals outperformed bilinguals: multilingual experience did not change core statistical learning, but it improved the integration of multiple cues."
+    questions:
+      - Does speaking more languages change statistical learning?
+      - Do multiple congruent cues make word segmentation easier?
+    methods: [Artificial-language learning, Transitional probabilities, Tone cues, Group comparisons]
+    pubs: [tachakourt2023ijm]
+
+  - key: rhythm
+    shape: rhythm
+    status: MSc project
+    period: 2018 – 2019
+    place: BCBL · Donostia–San Sebastián
+    title: Regular rhythm in the perception of linguistic and non-linguistic sounds
+    summary: "Does a regular beat help us listen? Within the same participants, we compared target detection in regularly and irregularly timed sequences of syllables and of environmental sounds. Regular rhythm did not speed responses overall, but for targets appearing later in a sequence, regular timing helped with syllables and not with environmental sounds, suggesting that temporal regularity modulates attention to speech once the percept of isochrony has been established."
+    questions:
+      - Does temporal regularity facilitate perception equally for speech and non-speech?
+    methods: [Target detection, Reaction times, Within-subject design]
+    pubs: [rassili2020ejn, rassili2019msc]
+
+methods:
+  - group: Experimental
+    items: [Behavioural psycholinguistics, EEG / ERP, fNIRS, Eye-tracking (EyeLink 1000/2K), Trained in MEG · fMRI · TMS]
+  - group: Analysis
+    items: [Linear and logistic mixed-effects models, Bayesian statistics, Permutation and cluster-based methods, ERP peak and latency analysis, Machine learning (scikit-learn)]
+  - group: Signals and stimuli
+    items: [Praat, Speech recording and segmentation, Duration · F0 · intensity control, EEGLAB · ERPLAB · FieldTrip · MNE]
+  - group: Code
+    items: [R, MATLAB, Python, PsychoPy · Pavlovia · Labvanced · E-Prime, LaTeX]
+
+collaborators:
+  - name: Efthymia Kapnoula
+    place: BCBL, Donostia–San Sebastián
+  - name: Sophie Dufour
+    place: LPL, CNRS & Aix-Marseille University
+  - name: Amandine Michelas
+    place: LPL, CNRS & Aix-Marseille University
+  - name: Filip Smolík
+    place: Institute of Psychology, Czech Academy of Sciences
+  - name: Mikhail Ordin
+    place: formerly BCBL & Ikerbasque
+  - name: Yasmine Tachakourt
+    place: Mohammed V University, Rabat
+  - name: Tianlin Wang
+    place: State University of New York

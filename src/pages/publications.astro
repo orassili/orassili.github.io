@@ -1,0 +1,235 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import pubs from '../data/publications.yaml';
+import talks from '../data/talks.yaml';
+
+const ME = 'Rassili, O.';
+const TYPES: Record<string, string> = { article: 'Journal article', proceedings: 'Conference proceedings', thesis: 'Thesis', 'in-prep': 'In preparation' };
+const FILTERS = [
+  { key: 'all', label: 'All' },
+  { key: 'article', label: 'Articles' },
+  { key: 'proceedings', label: 'Proceedings' },
+  { key: 'thesis', label: 'Theses' },
+  { key: 'in-prep', label: 'In preparation' },
+];
+const TOPICS: Record<string, string> = {
+  prosody: 'Prosody',
+  eeg: 'EEG',
+  'word-recognition': 'Word recognition',
+  multilingualism: 'Multilingualism',
+  'statistical-learning': 'Statistical learning',
+  rhythm: 'Rhythm',
+  morphosyntax: 'Morphosyntax',
+  morphology: 'Morphology',
+};
+const usedTopics = Object.keys(TOPICS).filter((t) => pubs.some((p: any) => p.topics?.includes(t)));
+const countOf = (k: string) => (k === 'all' ? pubs.length : pubs.filter((p: any) => p.type === k).length);
+
+const apaAuthors = (a: string[]) => (a.length === 1 ? a[0] : a.length === 2 ? `${a[0]}, & ${a[1]}` : `${a.slice(0, -1).join(', ')}, & ${a[a.length - 1]}`);
+function apa(p: any) {
+  const yr = p.type === 'in-prep' ? 'in preparation' : p.year;
+  let s = `${apaAuthors(p.authors)} (${yr}). ${p.title}.`;
+  if (p.type === 'article') {
+    s += ` ${p.venue}`;
+    if (p.volume) s += `, ${p.volume}`;
+    if (p.issue) s += `(${p.issue})`;
+    if (p.pages) s += `, ${p.pages}`;
+    s += '.';
+  } else if (p.type === 'proceedings') s += ` In ${p.venue}${p.place ? `, ${p.place}` : ''}.`;
+  else if (p.type === 'thesis') s = `${apaAuthors(p.authors)} (${p.year}). ${p.title} [${p.venue}].`;
+  if (p.doi) s += ` https://doi.org/${p.doi}`;
+  else if (p.url) s += ` ${p.url}`;
+  return s;
+}
+function bibtex(p: any) {
+  const kind =
+    p.type === 'article' ? 'article' : p.type === 'proceedings' ? 'inproceedings' : p.type === 'thesis' ? (p.venue.startsWith('Doctoral') ? 'phdthesis' : 'mastersthesis') : 'unpublished';
+  const f: [string, string][] = [
+    ['author', p.authors.join(' and ')],
+    ['title', `{${p.title}}`],
+  ];
+  if (p.type === 'article') f.push(['journal', p.venue]);
+  if (p.type === 'proceedings') f.push(['booktitle', p.venue]);
+  if (p.type === 'thesis') f.push(['school', p.venue.replace(/^(Doctoral|Master's) thesis, /, '')]);
+  if (p.type === 'in-prep') f.push(['note', 'In preparation']);
+  else f.push(['year', String(p.year)]);
+  if (p.volume) f.push(['volume', p.volume]);
+  if (p.issue) f.push(['number', p.issue]);
+  if (p.pages) f.push(['pages', String(p.pages).replace('–', '--')]);
+  if (p.doi) f.push(['doi', p.doi]);
+  else if (p.url) f.push(['url', p.url]);
+  return `@${kind}{${p.id},\n${f.map(([k, v]) => `  ${k} = {${v}}`).join(',\n')}\n}`;
+}
+const linkOf = (p: any) => (p.doi ? `https://doi.org/${p.doi}` : p.url || '');
+const authorsHtml = (a: string[]) => apaAuthors(a.map((x) => (x === ME ? `<span class="me">${x}</span>` : x))).replace(' & ', ' &amp; ');
+const venueLine = (p: any) => [p.volume && `${p.volume}${p.issue ? `(${p.issue})` : ''}`, p.pages].filter(Boolean).join(', ');
+
+// group: forthcoming first, then by year
+const groups: { label: string; items: any[] }[] = [];
+const inPrep = pubs.filter((p: any) => p.type === 'in-prep');
+if (inPrep.length) groups.push({ label: 'Soon', items: inPrep });
+const years = [...new Set(pubs.filter((p: any) => p.type !== 'in-prep').map((p: any) => p.year))].sort((a: any, b: any) => b - a);
+years.forEach((y: any) => groups.push({ label: String(y), items: pubs.filter((p: any) => p.type !== 'in-prep' && p.year === y) }));
+const published = pubs.filter((p: any) => p.type === 'article' || p.type === 'proceedings').length;
+const KIND: Record<string, string> = { invited: 'Invited talk', conference: 'Conference', seminar: 'Seminar', poster: 'Poster' };
+---
+
+<Base
+  page="publications"
+  title="Publications"
+  description="Publications by Outhmane Rassili: journal articles, proceedings and theses on speech perception, prosody, spoken-word recognition and multilingualism, with open-access links and citations."
+>
+  <header class="page-head">
+    <div class="container page-head__grid">
+      <div>
+        <span class="kicker">Publications</span>
+        <h1 class="h1" data-scramble>Papers, proceedings and <em>theses</em>.</h1>
+        <p class="lead">Free-to-read copies are linked wherever one exists. Click a title for the paper, or open the abstract right here.</p>
+        <div class="page-head__meta">
+          <span class="chip">{published} peer-reviewed</span>
+          <span class="chip">{talks.length} talks and posters</span>
+        </div>
+      </div>
+      <div class="page-head__stage" data-head-stage aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <div class="pubs-tools">
+    <div class="container">
+      <div class="pubs-tools__row">
+        <div class="filter-group" role="group" aria-label="Filter by type">
+          {
+            FILTERS.filter((f) => countOf(f.key) > 0).map((f) => (
+              <button class="filter" type="button" data-filter-type={f.key} aria-pressed={f.key === 'all' ? 'true' : 'false'}>
+                {f.label}
+                <span class="n">{countOf(f.key)}</span>
+              </button>
+            ))
+          }
+        </div>
+        <label class="search">
+          <span class="sr-only">Search publications</span>
+          <Icon name="search" />
+          <input type="search" placeholder="Search titles, authors, venues" data-search autocomplete="off" />
+        </label>
+      </div>
+      <div class="filter-group topic-filters" role="group" aria-label="Filter by topic">
+        <button class="filter" type="button" data-filter-topic="all" aria-pressed="true">All topics</button>
+        {
+          usedTopics.map((t) => (
+            <button class="filter" type="button" data-filter-topic={t} aria-pressed="false">
+              {TOPICS[t]}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <section class="section" style="padding-top: 1.5rem" aria-label="Publication list">
+    <div class="container">
+      <p class="pubs-count" aria-live="polite"><span data-count>{pubs.length} of {pubs.length}</span> shown</p>
+      {
+        groups.map((g) => (
+          <div class="year-group">
+            <div class="year-group__year" aria-hidden="true">
+              {g.label}
+            </div>
+            <div>
+              {g.items.map((p: any) => (
+                <article
+                  class="pub"
+                  id={p.id}
+                  data-type={p.type}
+                  data-topics={(p.topics || []).join(' ')}
+                  data-text={`${p.title} ${p.authors.join(' ')} ${p.venue} ${p.year}`.toLowerCase()}
+                >
+                  <p class="pub__type">
+                    {TYPES[p.type]}
+                    {p.type !== 'in-prep' && ` · ${p.year}`}
+                  </p>
+                  <h3 class="pub__title">
+                    {linkOf(p) ? (
+                      <a href={linkOf(p)} target="_blank" rel="noopener">
+                        {p.title}
+                      </a>
+                    ) : (
+                      p.title
+                    )}
+                  </h3>
+                  <p class="pub__authors" set:html={authorsHtml(p.authors)} />
+                  <p class="pub__venue">
+                    {p.venue}
+                    {venueLine(p) && <span style="font-style: normal">, {venueLine(p)}</span>}
+                  </p>
+                  {p.note && <p class="pub__note">{p.note}</p>}
+                  <div class="pub__actions">
+                    {p.abstract && (
+                      <button class="mini-btn" type="button" data-abstract-toggle aria-expanded="false" aria-controls={`abs-${p.id}`}>
+                        Abstract <Icon name="chevron-down" class="chev" />
+                      </button>
+                    )}
+                    {p.pdf && (
+                      <a class="mini-btn mini-btn--oa" href={p.pdf} target="_blank" rel="noopener">
+                        <Icon name="file" /> {p.pdfLabel || 'PDF'}
+                      </a>
+                    )}
+                    {p.doi && (
+                      <a class="mini-btn" href={`https://doi.org/${p.doi}`} target="_blank" rel="noopener">
+                        DOI <Icon name="arrow-up-right" />
+                      </a>
+                    )}
+                    {p.type !== 'in-prep' && (
+                      <Fragment>
+                        <button class="mini-btn" type="button" data-copy={apa(p)} data-copy-label="APA citation">
+                          <Icon name="quote" /> APA
+                        </button>
+                        <button class="mini-btn" type="button" data-copy={bibtex(p)} data-copy-label="BibTeX">
+                          <Icon name="braces" /> BibTeX
+                        </button>
+                      </Fragment>
+                    )}
+                  </div>
+                  {p.abstract && (
+                    <div class="pub__abstract" id={`abs-${p.id}`}>
+                      <div>
+                        <p>{p.abstract}</p>
+                      </div>
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+      <p class="pub-empty" data-empty hidden>No publication matches that search, yet.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="talks-title" style="padding-top: 0">
+    <div class="container">
+      <div class="sec-head">
+        <span class="kicker">Out loud</span>
+        <h2 id="talks-title" data-scramble>Talks and posters</h2>
+      </div>
+      <ul class="talks" role="list">
+        {
+          talks.map((t: any, k: number) => (
+            <li data-reveal style={`--d:${(k % 4) * 0.05}s`}>
+              <span class="yr">{t.year}</span>
+              <span class="kind">{KIND[t.kind] || t.kind}</span>
+              <div>
+                <p class="t">{t.title}</p>
+                <p class="ev">
+                  {t.event} · {t.place}
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>

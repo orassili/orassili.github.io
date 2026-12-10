@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+import profile from '../data/profile.yaml';
+
+const all = [
+  { key: 'scholar', label: 'Google Scholar', icon: 'scholar' },
+  { key: 'orcid', label: 'ORCID', icon: 'orcid' },
+  { key: 'researchgate', label: 'ResearchGate', icon: 'researchgate' },
+  { key: 'linkedin', label: 'LinkedIn', icon: 'linkedin' },
+  { key: 'bcbl', label: 'BCBL profile', icon: 'building' },
+  { key: 'bluesky', label: 'Bluesky', icon: 'bluesky' },
+  { key: 'x', label: 'X', icon: 'x' },
+  { key: 'github', label: 'GitHub', icon: 'github' },
+];
+const links = all.filter((l) => profile.links?.[l.key]);
+---
+
+{
+  links.length > 0 && (
+    <ul class="icon-links">
+      {links.map((l) => (
+        <li>
+          <a class="icon-link" href={profile.links[l.key]} target="_blank" rel="noopener me">
+            <Icon name={l.icon} />
+            {l.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

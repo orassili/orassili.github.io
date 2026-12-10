@@ -1,0 +1,195 @@
+# ─────────────────────────────────────────────────────────────
+#  CV page. City keys (for the map): rabat | donostia | aix | prague
+# ─────────────────────────────────────────────────────────────
+
+positions:
+  - period: 2026 – present
+    role: Postdoctoral Researcher · Juan de la Cierva Fellow
+    org: Spoken Language group, Basque Center on Cognition, Brain and Language (BCBL)
+    place: Donostia–San Sebastián, Spain
+    city: donostia
+    with: Supervisor Efthymia Kapnoula
+    points:
+      - Behavioural and EEG experiments on spoken-word recognition, lexical access and morphology in multilingual listeners.
+      - Developing an independent research line on Arabic non-concatenative morphology and spoken lexical processing.
+      - Controlled spoken materials manipulating morphological, semantic and phonological relations.
+  - period: 2025 – 2026
+    role: Postdoctoral Researcher
+    org: Institute of Psychology, Czech Academy of Sciences · EAGLeLab
+    place: Prague, Czech Republic
+    city: prague
+    with: Supervisor Filip Smolík
+    points:
+      - EEG, fNIRS and behavioural experiments on speech and language processing.
+      - Czech morphosyntactic cue processing (word order, case, agreement) and musical expertise in speech perception.
+      - Taught hands-on workshops on EEG, ERP analysis in MATLAB/EEGLAB and PsychoPy.
+  - period: 2020 – 2024
+    role: Doctoral Researcher
+    org: Laboratoire Parole et Langage (LPL), Aix-Marseille University & CNRS
+    place: Aix-en-Provence, France
+    city: aix
+    with: Supervisors Sophie Dufour and Amandine Michelas
+    points:
+      - Behavioural and EEG research programme on accentuation, from early discrimination to lexical access and hemispheric lateralisation.
+      - Frequentist and Bayesian statistics, mixed-effects models and reproducible R/MATLAB workflows.
+  - period: 2023
+    role: Lecturer in Arabic
+    org: Department of Middle Eastern Studies, Aix-Marseille University
+    place: Aix-en-Provence, France
+    city: aix
+    points:
+      - 60 contact hours across Arabic writing, conversation and oral comprehension (LLCER and LEA programmes).
+  - period: 2019
+    role: Research Collaborator
+    org: Mohammed V University, with the State University of New York
+    place: Rabat, Morocco
+    city: rabat
+    with: With Yasmine Tachakourt and Tianlin Wang
+    points:
+      - Statistical learning and word segmentation in mono-, bi-, tri- and quadrilingual speakers.
+  - period: 2018 – 2019
+    role: Visiting Student · MSc Researcher
+    org: Basque Center on Cognition, Brain and Language (BCBL)
+    place: Donostia–San Sebastián, Spain
+    city: donostia
+    with: Mentors Mikhail Ordin and Efthymia Kapnoula
+    points:
+      - Rhythmic regularity in linguistic and non-linguistic auditory perception; training in EEG, MEG, fMRI, TMS and eye-tracking.
+
+education:
+  - period: 2020 – 2024
+    degree: PhD in Cognitive Science · Psycholinguistics
+    org: Aix-Marseille University, Laboratoire Parole et Langage
+    place: Aix-en-Provence, France
+    city: aix
+    detail: "Thesis: The use and processing of accentuation by French listeners. Awarded 26 September 2024."
+    extra: "Jury: Sharon Peperkamp, Emmanuel Ferragne, Elsa Spinelli, Caterina Petrone"
+  - period: 2018 – 2019
+    degree: MSc in Cognitive Neuroscience of Language
+    org: BCBL & University of the Basque Country (UPV/EHU)
+    place: Donostia–San Sebastián, Spain
+    city: donostia
+    detail: "Thesis: The facilitatory effect of regular rhythm in the perception of linguistic and non-linguistic sounds by Spanish-Basque bilinguals."
+    extra: "Jury: Arthur Samuel, Antje Stoehr, Marina Kalashnikova"
+  - period: 2015 – 2018
+    degree: BA in English Studies · Linguistics
+    org: Mohammed V University
+    place: Rabat, Morocco
+    city: rabat
+    detail: "Thesis: Moroccan multilingualism: a rivalry among foreign languages."
+
+funding:
+  - period: 2026 – 2028
+    title: Juan de la Cierva Fellowship
+    detail: "Competitive two-year postdoctoral award (2024 call), €76,600, for research on non-concatenative morphology and spoken-word recognition in Arabic at BCBL."
+  - period: 2020 – 2024
+    title: Doctoral contract, Aix-Marseille University
+    detail: Fully funded doctoral position in Cognitive Science / Psycholinguistics.
+
+teaching:
+  - period: 2025 – 2026
+    title: EEG and experimental-methods workshops
+    org: Institute of Psychology, Czech Academy of Sciences
+    detail: Hands-on training for Master's students in EEG design and acquisition, ERP analysis in MATLAB/EEGLAB, and PsychoPy programming.
+  - period: 2025 – 2026
+    title: Master's thesis research tutoring
+    org: Eliška Dostálková
+    detail: Methodological support in EEG preprocessing, ERP analysis and statistical modelling for research on Czech word order processing.
+  - period: 2023
+    title: Lecturer in Arabic
+    org: Aix-Marseille University
+    detail: "60 contact hours: Arabic writing (18 h, ~90 students), conversation (18 h, ~25 students) and laboratory oral comprehension (24 h, ~20 students)."
+
+training:
+  - date: 2026
+    title: Czech Summer School of Linguistics
+  - date: 2026
+    title: Czech Cognitive School, 16th edition
+  - date: 2024
+    title: "AiN Summer School: Introduction to Computational Neuroscience"
+  - date: 2022
+    title: 5th ILCB Summer School
+  - date: 2021
+    title: 4th ILCB Summer School
+
+skills:
+  - group: Methods
+    items: [Behavioural psycholinguistics, EEG / ERP, fNIRS, Eye-tracking, Trained in MEG · fMRI · TMS]
+  - group: Statistics
+    items: [Mixed-effects models, Bayesian statistics, Permutation and cluster methods, ERP latency analysis, scikit-learn]
+  - group: Programming
+    items: [R, MATLAB, Python, LaTeX, HTML]
+  - group: Neural data
+    items: [EEGLAB, ERPLAB, FieldTrip, MNE-Python, BrainVision Analyzer]
+  - group: Experiments
+    items: [PsychoPy, Pavlovia, Labvanced, E-Prime]
+  - group: Acoustics
+    items: [Praat, Audacity, Adobe Audition]
+
+languages:
+  - name: Moroccan Arabic (Darija)
+    level: Native
+    value: 1
+  - name: Modern Standard Arabic
+    level: Full proficiency
+    value: 0.95
+  - name: French
+    level: Full proficiency
+    value: 0.95
+  - name: English
+    level: Full proficiency
+    value: 0.95
+  - name: Spanish
+    level: Intermediate
+    value: 0.6
+  - name: Czech
+    level: Beginner
+    value: 0.28
+  - name: Italian
+    level: Basic
+    value: 0.22
+  - name: Amazigh
+    level: Basic
+    value: 0.22
+
+memberships:
+  - International Speech Communication Association (ISCA)
+  - Society for the Neurobiology of Language (SNL)
+  - Association Francophone de la Communication Parlée (AFCP)
+
+service:
+  - year: 2024
+    text: Conference on Multilingualism (COM), volunteer, Aix-en-Provence
+  - year: 2023
+    text: 15th Annual Meeting of the Society for the Neurobiology of Language, volunteer, Marseille
+  - year: 2022
+    text: Forum des Sciences Cognitives, public engagement, Marseille
+  - year: 2022
+    text: 50 years of the LPL, public engagement, Aix-en-Provence
+  - year: 2019
+    text: International Conference on Interdisciplinary Advances in Statistical Learning, volunteer, BCBL
+
+cities:
+  - key: rabat
+    name: Rabat
+    lon: -6.84
+    lat: 34.02
+    years: 2015 – 2019
+  - key: donostia
+    name: Donostia
+    lon: -1.98
+    lat: 43.32
+    years: 2018 – 19 · 2026 –
+  - key: aix
+    name: Aix-en-Provence
+    lon: 5.45
+    lat: 43.53
+    years: 2020 – 2024
+  - key: prague
+    name: Prague
+    lon: 14.44
+    lat: 50.08
+    years: 2025 – 2026
+
+# The order of the journey drawn on the map
+journey: [rabat, donostia, rabat, aix, prague, donostia]

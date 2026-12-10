@@ -1,0 +1,211 @@
+﻿---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import cv from '../data/cv.yaml';
+import profile from '../data/profile.yaml';
+import { getMapData } from '../lib/mapdots';
+
+const map = getMapData();
+const now = map.cities[map.journey[0]];
+---
+
+<Base
+  page="cv"
+  title="CV"
+  description="Curriculum vitae of Outhmane Rassili, PhD: positions, education, funding, teaching, skills and languages."
+>
+  <header class="page-head">
+    <div class="container page-head__grid">
+      <div>
+        <span class="kicker">Curriculum vitae</span>
+        <h1 class="h1" data-scramble>Four cities, <em>five</em> languages, one question.</h1>
+        <p class="lead">
+          From Rabat to Donostia, Aix-en-Provence and Prague, and back to Donostia. Scroll down and the map follows the path.
+        </p>
+        <div class="page-head__meta btn-row">
+          {
+            profile.cvPdf && (
+              <a class="btn btn--primary" href={profile.cvPdf} download>
+                <Icon name="download" /> Download the PDF
+              </a>
+            )
+          }
+          <a class="btn" href="/publications/">Publications <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="page-head__stage" data-head-stage aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <section class="section" style="padding-top: 0" aria-label="Curriculum vitae">
+    <div class="container cv-layout" data-cv-layout>
+      <div data-cv-main>
+        <section class="cv-section" aria-labelledby="cv-positions">
+          <h2 id="cv-positions" data-scramble>Positions</h2>
+          <div class="timeline"><span class="timeline__progress" aria-hidden="true"></span><ol class="timeline__list" role="list">
+            {
+              cv.positions.map((p: any) => (
+                <li class="tl-item" data-city={p.city} data-period={p.period}>
+                  <p class="tl-period">{p.period}</p>
+                  <h3 class="tl-title">{p.role}</h3>
+                  <p class="tl-org">{p.org}</p>
+                  <p class="tl-place">
+                    {p.place}
+                    {p.with && ` · ${p.with}`}
+                  </p>
+                  {p.points?.length > 0 && (
+                    <ul class="tl-points">
+                      {p.points.map((pt: string) => (
+                        <li>{pt}</li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))
+            }
+          </ol></div>
+        </section>
+
+        <section class="cv-section" aria-labelledby="cv-education">
+          <h2 id="cv-education" data-scramble>Education</h2>
+          <div class="timeline"><span class="timeline__progress" aria-hidden="true"></span><ol class="timeline__list" role="list">
+            {
+              cv.education.map((e: any) => (
+                <li class="tl-item" data-city={e.city} data-period={e.period}>
+                  <p class="tl-period">{e.period}</p>
+                  <h3 class="tl-title">{e.degree}</h3>
+                  <p class="tl-org">{e.org}</p>
+                  <p class="tl-place">{e.place}</p>
+                  {e.detail && <p class="tl-extra" style="color: var(--fg-2)">{e.detail}</p>}
+                  {e.extra && <p class="tl-extra">{e.extra}</p>}
+                </li>
+              ))
+            }
+          </ol></div>
+        </section>
+
+        <section class="cv-section" aria-labelledby="cv-funding">
+          <h2 id="cv-funding" data-scramble>Funding and awards</h2>
+          <ul class="cv-rows" role="list">
+            {
+              cv.funding.map((f: any) => (
+                <li data-reveal>
+                  <span class="when">{f.period}</span>
+                  <div>
+                    <p class="what">{f.title}</p>
+                    <p class="detail">{f.detail}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section class="cv-section" aria-labelledby="cv-teaching">
+          <h2 id="cv-teaching" data-scramble>Teaching and mentoring</h2>
+          <ul class="cv-rows" role="list">
+            {
+              cv.teaching.map((t: any) => (
+                <li data-reveal>
+                  <span class="when">{t.period}</span>
+                  <div>
+                    <p class="what">
+                      {t.title} <span class="muted">· {t.org}</span>
+                    </p>
+                    <p class="detail">{t.detail}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section class="cv-section" aria-labelledby="cv-skills">
+          <h2 id="cv-skills" data-scramble>Skills</h2>
+          <div class="skills-grid">
+            {
+              cv.skills.map((s: any, k: number) => (
+                <div data-reveal style={`--d:${(k % 2) * 0.06}s`}>
+                  <h3>{s.group}</h3>
+                  <ul class="chip-list" role="list">
+                    {s.items.map((it: string) => (
+                      <li class="chip">{it}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            }
+          </div>
+        </section>
+
+        <section class="cv-section" aria-labelledby="cv-languages">
+          <h2 id="cv-languages" data-scramble>Languages</h2>
+          <ul class="langs" role="list" data-reveal>
+            {
+              cv.languages.map((l: any, k: number) => (
+                <li>
+                  <div class="lang__row">
+                    <span>{l.name}</span>
+                    <span class="lang__level">{l.level}</span>
+                  </div>
+                  <div class="lang__bar" aria-hidden="true">
+                    <span class="lang__fill" style={`--v:${l.value};--d:${k * 0.08}s`} />
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section class="cv-section" aria-labelledby="cv-training">
+          <h2 id="cv-training" data-scramble>Training</h2>
+          <ul class="cv-rows" role="list">
+            {
+              cv.training.map((t: any) => (
+                <li data-reveal>
+                  <span class="when">{t.date}</span>
+                  <p class="what" style="font-weight: 400">
+                    {t.title}
+                  </p>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section class="cv-section" aria-labelledby="cv-service">
+          <h2 id="cv-service" data-scramble>Service and outreach</h2>
+          <ul class="cv-rows" role="list">
+            {
+              cv.service.map((s: any) => (
+                <li data-reveal>
+                  <span class="when">{s.year}</span>
+                  <p class="what" style="font-weight: 400">
+                    {s.text}
+                  </p>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section class="cv-section" aria-labelledby="cv-memberships">
+          <h2 id="cv-memberships" data-scramble>Memberships</h2>
+          <ul class="plain-list" role="list">
+            {cv.memberships.map((m: string) => <li data-reveal>{m}</li>)}
+          </ul>
+        </section>
+      </div>
+
+      <div class="cv-map-col" aria-hidden="true">
+        <div class="cv-map-sticky">
+          <div class="cv-map" data-map-stage></div>
+          <p class="cv-map-caption">
+            <strong data-map-city>{now.name}</strong> · <span data-map-years>{now.years}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script type="application/json" id="map-data" set:html={JSON.stringify(map)} />
+</Base>

@@ -1,0 +1,227 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import portrait from '../assets/portrait.png';
+import profile from '../data/profile.yaml';
+import pubs from '../data/publications.yaml';
+import news from '../data/news.yaml';
+import beyond from '../data/beyond.yaml';
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const md = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const selected = pubs.filter((p: any) => p.type === 'article' || p.type === 'proceedings').slice(0, 3);
+const linkOf = (p: any) => (p.doi ? `https://doi.org/${p.doi}` : p.url || p.pdf || `/publications/#${p.id}`);
+const first = beyond.greetings[0];
+
+const railLabels = ['Acoustics', 'Prosody', 'Morphology', 'Lexicon', 'Brain'];
+// a small sine path for the portrait caption
+const wavePath = Array.from({ length: 101 }, (_, k) => {
+  const x = k * 2;
+  const env = Math.sin((Math.PI * k) / 100);
+  const y = 9 - Math.sin(k * 0.9) * 6 * env * (0.6 + 0.4 * Math.sin(k * 0.13));
+  return `${k ? 'L' : 'M'}${x} ${y.toFixed(2)}`;
+}).join(' ');
+---
+
+<Base page="home" bodyClass="page-home">
+  <section class="hero surface-night" aria-labelledby="hero-title">
+    <div class="hero__stage" data-hero-stage aria-hidden="true"></div>
+    <div class="container hero__inner">
+      <p class="hero__greet" data-greet data-greetings={JSON.stringify(beyond.greetings)}>
+        <span class="greet-word is-script-arabic" data-greet-word lang="ar">{first.script || first.word}</span>
+        <span class="greet-lang" data-greet-lang>{first.script ? `${first.lang} · ${first.word.toLowerCase()}` : first.lang}</span>
+      </p>
+      <h1 id="hero-title" class="display hero__name" data-scramble>{profile.name}</h1>
+      {profile.nameArabic && <p class="hero__name-ar" lang="ar" dir="rtl">{profile.nameArabic}</p>}
+      <ul class="hero__roles">
+        {profile.disciplines.map((d: string) => <li>{d}</li>)}
+      </ul>
+      <p class="hero__tagline">{profile.tagline}</p>
+      <div class="btn-row hero__actions">
+        <a class="btn btn--primary" href="/research/">Explore my research <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn" href="#about">About me</a>
+        <button class="mic" type="button" data-mic aria-pressed="false">
+          <span class="mic__dot"><Icon name="mic" /></span>
+          <span data-mic-label>Speak to the wave</span>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-cue" aria-hidden="true"><span>Scroll</span><span class="scroll-cue__line"></span></div>
+  </section>
+
+  <section class="story surface-night" data-story aria-label="From sound to meaning, in five steps">
+    <div class="story__sticky" aria-hidden="true">
+      <div class="story__stage" data-story-stage></div>
+      <div class="story__rail" data-rail>
+        <div class="rail__axis">
+          <div class="rail__fill" data-rail-fill></div>
+          {
+            railLabels.map((l, k) => (
+              <Fragment>
+                <span class="rail__tick" style={`left:${k * 25}%`} />
+                <span class="rail__label" style={`left:${k * 25}%`} data-rail-label>
+                  {l}
+                </span>
+              </Fragment>
+            ))
+          }
+          <div class="rail__cursor" data-rail-cursor><span data-rail-time>t = 0 ms</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container story__steps">
+      <article class="step">
+        <div class="step__card">
+          <span class="kicker">0–50 ms · Acoustics</span>
+          <h2 data-scramble>Every word begins as air.</h2>
+          <p>
+            Speech reaches us as a continuous, ever-changing pattern of sound, with no spaces between words. The listener’s first job is to find
+            structure in it: bursts, formants, silences.
+          </p>
+        </div>
+      </article>
+      <article class="step">
+        <div class="step__card">
+          <span class="kicker">~100 ms · Prosody</span>
+          <h2 data-scramble>Rhythm tells you where to listen.</h2>
+          <p>
+            Stress, pitch and timing shape how words sound. French never uses stress to tell words apart, so do French listeners even hear it? In
+            my PhD, their brains showed no early, automatic response to a change in stress position, although they could tell the difference
+            when they paid attention.
+          </p>
+        </div>
+      </article>
+      <article class="step">
+        <div class="step__card">
+          <span class="kicker">~200 ms · Morphology</span>
+          <h2 data-scramble>In Arabic, words grow from roots.</h2>
+          <p>Arabic weaves a skeleton of consonants through patterns of vowels. From the root k-t-b come:</p>
+          <ul class="root-words" role="list">
+            <li><span class="ar" lang="ar"><b>كَ</b><b>تَ</b><b>بَ</b></span><span class="tr">kataba · he wrote</span></li>
+            <li><span class="ar" lang="ar"><b>كِ</b><b>ت</b>ا<b>ب</b></span><span class="tr">kitāb · book</span></li>
+            <li><span class="ar" lang="ar"><b>ك</b>ا<b>تِ</b><b>ب</b></span><span class="tr">kātib · writer</span></li>
+            <li><span class="ar" lang="ar">مَ<b>كْ</b><b>تَ</b><b>ب</b></span><span class="tr">maktab · office</span></li>
+          </ul>
+          <p>At BCBL, I study whether listeners hear the root inside the word as it unfolds.</p>
+        </div>
+      </article>
+      <article class="step">
+        <div class="step__card">
+          <span class="kicker">~300 ms · Lexical access</span>
+          <h2 data-scramble>Words compete to be recognised.</h2>
+          <p>
+            As a word unfolds, every word that matches it so far becomes active. Competitors drop out, one by one, until a single candidate
+            remains.
+          </p>
+          <div class="cohort" aria-label="captain, recognised step by step">
+            <span>k</span><span>kæ</span><span>kæp</span><span>kæpt</span><span>captain</span>
+          </div>
+        </div>
+      </article>
+      <article class="step">
+        <div class="step__card">
+          <span class="kicker">~400 ms · Brain response</span>
+          <h2 data-scramble>And the brain leaves a signature.</h2>
+          <p>
+            With EEG I record how the brain reacts, millisecond by millisecond, when what we hear changes, to see which differences listeners
+            register automatically and which only when they attend.
+          </p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="/research/">See the research <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn" href="/publications/">Read the papers</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div class="dawn" aria-hidden="true"></div>
+
+  <section class="about section" id="about" aria-labelledby="about-title">
+    <div class="container about__grid">
+      <figure class="portrait" data-reveal>
+        <div class="portrait__frame" data-tilt>
+          <Image src={portrait} alt={`Portrait of ${profile.name}`} widths={[420, 640, 900]} sizes="(max-width: 900px) 90vw, 38vw" />
+        </div>
+        <figcaption class="portrait__caption">
+          <span>Donostia</span>
+          <svg viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true"><path d={wavePath} fill="none" stroke="currentColor" stroke-width="1.2"></path></svg>
+          <span>BCBL</span>
+        </figcaption>
+      </figure>
+      <div class="about__text">
+        <span class="kicker">About</span>
+        <h2 id="about-title" data-scramble>I listen to how <em>listeners</em> listen.</h2>
+        <div class="prose">
+          {profile.bio.map((p: string) => <p>{p}</p>)}
+        </div>
+        <dl class="facts">
+          {
+            profile.facts.map((f: any) => (
+              <div>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <div class="btn-row about__actions">
+          <a class="btn btn--primary" href="/cv/">Read my CV <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn" href="/publications/">Publications</a>
+          <a class="btn" href="/beyond/">Beyond the lab</a>
+        </div>
+        <div class="about__links"><SocialLinks /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="news section" aria-labelledby="news-title">
+    <div class="container">
+      <div class="sec-head">
+        <span class="kicker">News</span>
+        <h2 id="news-title" data-scramble>Lately</h2>
+      </div>
+      <ul class="news-list" role="list">
+        {
+          news.slice(0, 5).map((n: any, k: number) => (
+            <li data-reveal style={`--d:${k * 0.06}s`}>
+              <time>{n.date}</time>
+              <p set:html={md(n.text)} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="home-pubs section" aria-labelledby="pubs-title">
+    <div class="container">
+      <div class="sec-head sec-head--row">
+        <div>
+          <span class="kicker">Selected work</span>
+          <h2 id="pubs-title" data-scramble>Recent papers</h2>
+        </div>
+        <a class="btn" href="/publications/">All publications <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <ul class="mini-pubs" role="list">
+        {
+          selected.map((p: any, k: number) => (
+            <li data-reveal style={`--d:${k * 0.08}s`}>
+              <a class="mini-pub" href={linkOf(p)} target="_blank" rel="noopener">
+                <span class="mini-pub__venue">{p.venue.replace(/^Proceedings of the /, '')}</span>
+                <h3>{p.title}</h3>
+                <span class="mini-pub__foot">
+                  <span>{p.year}</span>
+                  <span>Read ↗</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
