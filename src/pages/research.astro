@@ -4,10 +4,10 @@ import research from '../data/research.yaml';
 import pubs from '../data/publications.yaml';
 
 const short: Record<string, string> = {
-  roots: 'Arabic roots',
-  czech: 'Czech word order',
+  roots: 'Roots and patterns',
+  czech: 'Word order and case',
   music: 'Music and speech',
-  accent: 'Stress in French',
+  accent: 'Prosody and stress',
   segmentation: 'Statistical learning',
   rhythm: 'Rhythm and attention',
 };
@@ -15,6 +15,8 @@ const byId = Object.fromEntries(pubs.map((p: any) => [p.id, p]));
 const linkOf = (p: any) => (p.doi ? `https://doi.org/${p.doi}` : p.url || `/publications/#${p.id}`);
 const external = (p: any) => Boolean(p.doi || p.url);
 const total = research.projects.length;
+const nMeth = research.methodology.length;
+const pad = (k: number) => String(k).padStart(2, '0');
 ---
 
 <Base
@@ -30,7 +32,7 @@ const total = research.projects.length;
         <p class="lead">{research.intro}</p>
         <div class="page-head__meta">
           <span class="chip">{total} lines of work</span>
-          <span class="chip">French · Spanish · Czech · Arabic</span>
+          <span class="chip">{nMeth} methods</span>
         </div>
       </div>
       <div class="page-head__stage" data-head-stage aria-hidden="true"></div>
@@ -42,7 +44,7 @@ const total = research.projects.length;
       <div>
         {
           research.projects.map((p: any, k: number) => (
-            <article class="project" id={p.key} data-shape={p.shape} data-name={short[p.key] || p.title}>
+            <article class="project" id={p.key} data-group="projects" data-shape={p.shape} data-name={short[p.key] || p.title}>
               <div class="project__visual" aria-hidden="true" />
               <div class="project__meta">
                 <span class="project__status">
@@ -88,8 +90,52 @@ const total = research.projects.length;
         <div class="research-stage-sticky">
           <div class="research-stage" data-research-stage></div>
           <div class="research-stage-label">
-            <span data-label-num>01 / {String(total).padStart(2, '0')}</span>
+            <span data-label-num>01 / {pad(total)}</span>
             <span data-label-name>{short[research.projects[0].key]}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section methodology" aria-labelledby="methodology-title" style="padding-top: 0">
+    <div class="container">
+      <div class="sec-head">
+        <span class="kicker">How I measure it</span>
+        <h2 id="methodology-title" data-scramble>Scientific methodology</h2>
+        <p class="lead methodology__intro">{research.methodologyIntro}</p>
+      </div>
+    </div>
+    <div class="container research-layout" data-research-layout>
+      <div>
+        {
+          research.methodology.map((mt: any, k: number) => (
+            <article class="project project--method" id={`method-${mt.key}`} data-group="methods" data-shape={mt.shape} data-name={mt.label}>
+              <div class="project__visual" aria-hidden="true" />
+              <div class="project__meta">
+                <span class="project__status">
+                  {pad(k + 1)} / {pad(nMeth)} · Method
+                </span>
+              </div>
+              <h2 data-scramble>{mt.title}</h2>
+              <p class="project__summary">{mt.summary}</p>
+              <div class="project__foot">
+                <ul class="chip-list" role="list" aria-label="What I use it for">
+                  {mt.uses.map((u: string) => (
+                    <li class="chip">{u}</li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+      <div class="research-stage-col" aria-hidden="true">
+        <div class="research-stage-sticky">
+          <div class="research-stage" data-research-stage></div>
+          <div class="research-stage-label">
+            <span data-label-num>01 / {pad(nMeth)}</span>
+            <span data-label-name>{research.methodology[0].label}</span>
           </div>
         </div>
       </div>
@@ -100,7 +146,7 @@ const total = research.projects.length;
     <div class="container">
       <div class="sec-head">
         <span class="kicker">Toolkit</span>
-        <h2 id="methods-title" data-scramble>Methods</h2>
+        <h2 id="methods-title" data-scramble>Tools and analysis</h2>
       </div>
       <div class="methods-grid">
         {

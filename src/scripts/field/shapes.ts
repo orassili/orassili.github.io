@@ -303,43 +303,111 @@ const syllables: Shape = {
 };
 
 /* ==========================================================================
-   root: the Arabic root k-t-b, with its "pattern" circling it
+   root: the Arabic root k-t-b on its own, the pattern ma-_-_-a-_-a circling it;
+   then the pattern lands on the root and the word maktaba (مكتبة, “library”)
+   grows around it, with the root letters still glowing at its centre.
    ========================================================================== */
-let rootClouds: Cloud[] | null = null;
+const ZWJ = '‍';
+let rootIso: Cloud[] | null = null; // ك ت ب, isolated forms
+let rootWord: Cloud[] | null = null; // ‍ك‍ ‍ت‍ ‍ب‍ (medial), م‍ (initial), ‍ة (final)
 let rootLayout: { S: number; centers: number[] } | null = null;
+let wordLayout: { S: number; centers: number[] } | null = null;
 const ROOT_A = 1.5;
+const ROOT_Y = 0.46;
+/** 0 = the bare root, 1 = the full word */
+function rootPhase(c: Ctx) {
+  if (c.reduced) return 1;
+  const ph = frac(c.t / 9000);
+  if (ph < 0.32) return 0;
+  if (ph < 0.47) return smooth((ph - 0.32) / 0.15);
+  if (ph < 0.88) return 1;
+  return 1 - smooth((ph - 0.88) / 0.12);
+}
 const root: Shape = {
   aspect: ROOT_A,
   ready: false,
   async prepare() {
-    rootClouds = await Promise.all(['ك', 'ت', 'ب'].map((ch) => sampleText(ch, 'Amiri', 400, 220, 3)));
+    const [iso, word] = await Promise.all([
+      Promise.all(['ك', 'ت', 'ب'].map((ch) => sampleText(ch, 'Amiri', 400, 220, 3))),
+      Promise.all([ZWJ + 'ك' + ZWJ, ZWJ + 'ت' + ZWJ, ZWJ + 'ب' + ZWJ, 'م' + ZWJ, ZWJ + 'ة'].map((ch) => sampleText(ch, 'Amiri', 400, 220, 3))),
+    ]);
+    rootIso = iso;
+    rootWord = word;
     // right to left: ك on the right
-    rootLayout = rowLayout(rootClouds, [2, 1, 0], 1.12, 0.6, 0.32, ROOT_A / 2);
+    rootLayout = rowLayout(iso, [2, 1, 0], 1.12, 0.6, 0.32, ROOT_A / 2);
+    // مكتبة laid out right to left: ة ب ت ك م (left → right), letters touching so they join
+    wordLayout = rowLayout(word, [4, 2, 1, 0, 3], 1.3, 0.62, -0.035, ROOT_A / 2);
   },
   point(i, c, o) {
-    const clouds = rootClouds;
+    const iso = rootIso;
+    const word = rootWord;
     const L = rootLayout;
-    if (!clouds || !L) return scatter.point(i, c, o);
+    const W = wordLayout;
+    if (!iso || !word || !L || !W) return scatter.point(i, c, o);
     const t = c.t;
-    if (c.seed3[i] < 0.7) {
+    const mp = rootPhase(c);
+    const r = c.seed3[i];
+    if (r < 0.58) {
+      // the root letters: isolated forms → medial forms inside the word
       const k = i % 3;
-      const cl = clouds[k];
-      const j = (Math.floor(i / 3) % cl.m) * 2;
-      const bob = Math.sin(t * 0.0011 + k * 2.1) * 0.012;
-      set(o, L.centers[k] + cl.pts[j] * L.S, 0.5 + cl.pts[j + 1] * L.S + bob, 0.85, 0.8 + 0.2 * c.seed2[i], 0.92);
-    } else {
+      const q = Math.floor(i / 3);
+      const a = iso[k];
+      const b = word[k];
+      const ja = (q % a.m) * 2;
+      const jb = (q % b.m) * 2;
+      const mi = smooth(clamp01((mp - c.seed[i] * 0.25) / 0.75));
+      const bob = Math.sin(t * 0.0011 + k * 2.1) * 0.012 * (1 - mp);
+      set(
+        o,
+        lerp(L.centers[k] + a.pts[ja] * L.S, W.centers[k] + b.pts[jb] * W.S, mi),
+        lerp(0.5 + a.pts[ja + 1] * L.S + bob, ROOT_Y + b.pts[jb + 1] * W.S, mi),
+        0.85 + 0.15 * mi,
+        0.82 + 0.18 * c.seed2[i],
+        0.92,
+      );
+    } else if (r < 0.84) {
+      // the pattern: circles the root, then lands to become م‍ and ‍ة
+      const k = 3 + (i & 1);
+      const cl = word[k];
+      const j = (Math.floor(i / 2) % cl.m) * 2;
       const ang = c.seed[i] * TAU + t * 0.00022;
       const wob = 1 + 0.045 * Math.sin(ang * 3 - t * 0.0014);
       const glow = 0.5 + 0.5 * Math.sin(ang * 3 + t * 0.001);
-      set(o, ROOT_A / 2 + Math.cos(ang) * 0.68 * wob, 0.48 + Math.sin(ang) * 0.4 * wob, 0.5 + 0.3 * glow, 0.15 + 0.3 * glow, 0.22 + 0.25 * glow);
+      const ox = ROOT_A / 2 + Math.cos(ang) * 0.68 * wob;
+      const oy = 0.48 + Math.sin(ang) * 0.4 * wob;
+      const mi = smooth(clamp01((mp - c.seed2[i] * 0.35) / 0.65));
+      set(
+        o,
+        lerp(ox, W.centers[k] + cl.pts[j] * W.S, mi),
+        lerp(oy, ROOT_Y + cl.pts[j + 1] * W.S, mi),
+        lerp(0.5 + 0.3 * glow, 0.8, mi),
+        lerp(0.15 + 0.3 * glow, 0.22, mi),
+        lerp(0.22 + 0.25 * glow, 0.78, mi),
+      );
+    } else {
+      // a faint halo that stays, shrinking around the finished word
+      const ang = c.seed[i] * TAU - t * 0.00016;
+      const R = lerp(0.68, 0.72, mp);
+      set(o, ROOT_A / 2 + Math.cos(ang) * R, 0.48 + Math.sin(ang) * lerp(0.4, 0.42, mp), 0.45, 0.12, 0.16 * (1 - 0.5 * mp));
     }
   },
-  decor(g, m, _c, p, a) {
+  decor(g, m, c, p, a) {
     const L = rootLayout;
-    if (!L) return;
+    const W = wordLayout;
+    if (!L || !W) return;
+    const mp = rootPhase(c);
     const s = fs(m, 0.045, 11, 16);
-    ['k', 't', 'b'].forEach((tr, k) => txt(g, tr, X(m, L.centers[k]), Y(m, 0.84), p.warm, s, MONO, 'center', a));
-    txt(g, '√ k-t-b · “writing”', X(m, ROOT_A / 2), Y(m, 0.97), p.dim, fs(m, 0.035), MONO, 'center', a);
+    const small = fs(m, 0.035);
+    // root transliteration follows the letters
+    ['k', 't', 'b'].forEach((tr, k) =>
+      txt(g, tr, X(m, lerp(L.centers[k], W.centers[k], mp)), Y(m, lerp(0.84, 0.78, mp)), p.warm, s, MONO, 'center', a),
+    );
+    // pattern sounds appear with the word: ma- on م, -a on ة
+    // (a row lower than the root letters: the joined letters are too close for one row)
+    txt(g, 'ma-', X(m, W.centers[3]), Y(m, 0.86), p.cool, s, MONO, 'center', a * mp);
+    txt(g, '-a', X(m, W.centers[4]), Y(m, 0.86), p.cool, s, MONO, 'center', a * mp);
+    txt(g, '√ k-t-b · “writing”: the root', X(m, ROOT_A / 2), Y(m, 0.97), p.dim, small, MONO, 'center', a * (1 - mp));
+    txt(g, 'maktaba · “library”: root k-t-b in the pattern maCCaCa', X(m, ROOT_A / 2), Y(m, 0.97), p.dim, small, MONO, 'center', a * mp);
   },
 };
 
@@ -896,6 +964,498 @@ const text404: Shape = {
   },
 };
 
+/* ==========================================================================
+   Scientific methodology: one shape per method
+   (behav, eeg, meg, fnirs, eyetrack). All share aspect M_A.
+   ========================================================================== */
+const M_A = 1.6;
+/** a point on the outline of a rectangle, u in 0..1 */
+function rectPerim(u: number, x0: number, y0: number, x1: number, y1: number): [number, number] {
+  const w = x1 - x0;
+  const h = y1 - y0;
+  let d = frac(u) * 2 * (w + h);
+  if (d < w) return [x0 + d, y0];
+  d -= w;
+  if (d < h) return [x1, y0 + d];
+  d -= h;
+  if (d < w) return [x1 - d, y1];
+  d -= w;
+  return [x0, y1 - d];
+}
+const inBox = (x: number, y: number, cx: number, cy: number, hw: number, hh: number) => Math.abs(x - cx) < hw && Math.abs(y - cy) < hh;
+
+/* ---------- behav: a lexical-decision trial loop and the RT distribution it builds ---------- */
+const BV_TRIAL = 1700;
+const BV_ITEMS = [
+  { w: 'kitāb', word: true },
+  { w: 'tikāb', word: false },
+  { w: 'kātib', word: true },
+  { w: 'bākit', word: false },
+  { w: 'maktab', word: true },
+  { w: 'tabmak', word: false },
+];
+const BV_X0 = 0.84,
+  BV_X1 = 1.54,
+  BV_BASE = 0.8,
+  BV_H = 0.6,
+  BV_BINS = 28;
+const rtOf = (u1: number, u2: number, u3: number) => {
+  const z = Math.sqrt(-2 * Math.log(Math.max(1e-6, u1))) * Math.cos(TAU * u2);
+  return Math.min(1180, Math.max(310, 420 + 55 * z - Math.log(Math.max(1e-6, 1 - u3)) * 150));
+};
+const rtX = (rt: number) => BV_X0 + ((rt - 300) / 900) * (BV_X1 - BV_X0);
+let bvCache: { n: number; bin: Int16Array; rank: Float32Array; order: Float32Array } | null = null;
+function bvPrep(c: Ctx) {
+  if (bvCache && bvCache.n === c.n) return bvCache;
+  const n = c.n;
+  const bin = new Int16Array(n).fill(-1);
+  const order = new Float32Array(n);
+  const rank = new Float32Array(n);
+  const members: number[][] = Array.from({ length: BV_BINS }, () => []);
+  for (let i = 0; i < n; i++) {
+    order[i] = frac(i * GOLD);
+    if (c.seed3[i] < 0.3) continue;
+    const rt = rtOf(c.seed[i], c.seed2[i], hash(i * 0.37 + 1));
+    const b = Math.min(BV_BINS - 1, Math.floor(((rt - 300) / 900) * BV_BINS));
+    bin[i] = b;
+    members[b].push(i);
+  }
+  const max = Math.max(...members.map((m) => m.length), 1);
+  members.forEach((m) => {
+    m.sort((a, b) => order[a] - order[b]);
+    m.forEach((i, r) => (rank[i] = (r + 0.5) / max));
+  });
+  bvCache = { n, bin, rank, order };
+  return bvCache;
+}
+function bvTrial(c: Ctx) {
+  const k = c.reduced ? 0 : Math.floor(c.t / BV_TRIAL);
+  const ph = c.reduced ? 0.8 : frac(c.t / BV_TRIAL);
+  const item = BV_ITEMS[k % BV_ITEMS.length];
+  const rt = rtOf(hash(k * 1.3 + 0.2), hash(k * 2.9 + 0.7), hash(k * 4.1 + 0.3));
+  const onset = 0.28;
+  const press = onset + (rt / BV_TRIAL) * 0.9;
+  return { item, rt, ph, onset, press };
+}
+const behav: Shape = {
+  aspect: M_A,
+  point(i, c, o) {
+    const B = bvPrep(c);
+    const T = bvTrial(c);
+    const r = c.seed3[i];
+    if (r < 0.16) {
+      // the screen
+      const [x, y] = rectPerim(c.seed[i], 0.08, 0.12, 0.7, 0.6);
+      set(o, x, y, 0.6, 0.15, 0.55);
+    } else if (r < 0.28) {
+      // two response keys; the one pressed lights up
+      const k = i & 1;
+      const cx = k ? 0.55 : 0.23;
+      const pressed = T.ph > T.press && T.ph < T.press + 0.22 && T.item.word === (k === 1);
+      const [x, y] = rectPerim(c.seed[i], cx - 0.11, 0.72 - (pressed ? 0 : 0.01), cx + 0.11, 0.84);
+      set(o, x, y + (pressed ? 0.012 : 0), pressed ? 1.05 : 0.6, pressed ? 1 : 0.15, pressed ? 0.95 : 0.5);
+    } else if (B.bin[i] >= 0) {
+      // trials piling up into the reaction-time distribution
+      const fill = c.reduced ? 1 : smooth(frac(c.t / 16000) / 0.85);
+      const live = clamp01((fill - B.order[i]) * 30);
+      const bw = (BV_X1 - BV_X0) / BV_BINS;
+      const x = BV_X0 + (B.bin[i] + 0.15 + 0.7 * c.seed[i]) * bw;
+      const y = BV_BASE - B.rank[i] * BV_H;
+      set(o, x, lerp(0.02, y, smooth(live)), 0.7, 0.25 + 0.7 * (1 - B.rank[i]), 0.85 * (live > 0 ? 1 : 0));
+    } else {
+      set(o, c.seed[i] * M_A, c.seed2[i], 0.4, 0.1, 0.06);
+    }
+  },
+  decor(g, m, c, p, a) {
+    const T = bvTrial(c);
+    const s = fs(m, 0.035);
+    const cx = X(m, 0.39);
+    const cy = Y(m, 0.36);
+    if (T.ph < T.onset) txt(g, '+', cx, cy, p.text, fs(m, 0.09, 16, 34), SANS, 'center', a);
+    else if (T.ph < T.press + 0.22) txt(g, T.item.w, cx, cy, p.text, fs(m, 0.085, 15, 32), SERIF, 'center', a);
+    if (T.ph > T.press) txt(g, `RT ${Math.round(T.rt)} ms`, X(m, 0.66), Y(m, 0.17), p.warm, s, MONO, 'right', a);
+    txt(g, 'nonword', X(m, 0.23), Y(m, 0.78), p.dim, s, MONO, 'center', a);
+    txt(g, 'word', X(m, 0.55), Y(m, 0.78), p.dim, s, MONO, 'center', a);
+    seg(g, X(m, BV_X0), Y(m, BV_BASE + 0.02), X(m, BV_X1), Y(m, BV_BASE + 0.02), p.dim, a * 0.6);
+    [400, 800, 1200].forEach((ms) => txt(g, ms === 1200 ? '1200 ms' : String(ms), X(m, rtX(ms)), Y(m, BV_BASE + 0.07), p.dim, s, MONO, 'center', a));
+    txt(g, 'reaction times', X(m, BV_X0), Y(m, BV_BASE - BV_H - 0.06), p.dim, s, MONO, 'left', a);
+  },
+};
+
+/* ---------- eeg: a 10-20 cap, electrodes pulsing with the signals they record ---------- */
+const E1020: [string, number, number][] = [
+  ['Fp1', -0.31, -0.95], ['Fp2', 0.31, -0.95], ['F7', -0.81, -0.59], ['F3', -0.4, -0.52], ['Fz', 0, -0.47],
+  ['F4', 0.4, -0.52], ['F8', 0.81, -0.59], ['T7', -0.97, 0], ['C3', -0.48, 0], ['Cz', 0, 0],
+  ['C4', 0.48, 0], ['T8', 0.97, 0], ['P7', -0.81, 0.59], ['P3', -0.4, 0.52], ['Pz', 0, 0.47],
+  ['P4', 0.4, 0.52], ['P8', 0.81, 0.59], ['O1', -0.31, 0.95], ['O2', 0.31, 0.95],
+];
+const EEG_HX = 0.44,
+  EEG_HY = 0.53,
+  EEG_R = 0.37;
+const EEG_TR = [4, 9, 14, 17, 18]; // Fz Cz Pz O1 O2
+const EEG_TX0 = 1.0,
+  EEG_TX1 = 1.56;
+const eegPos = (k: number): [number, number] => [EEG_HX + E1020[k][1] * EEG_R * 0.84, EEG_HY + E1020[k][2] * EEG_R * 0.84];
+const eegTraceY = (r: number) => 0.2 + r * 0.155;
+/** a plausible scalp signal for electrode k at time tau (s): alpha that waxes and wanes, plus slower and faster activity */
+function eegSig(k: number, tau: number) {
+  const post = clamp01(0.5 + 0.5 * E1020[k][2]);
+  const alpha = (0.35 + 0.65 * post) * Math.sin(TAU * 10 * tau + k * 1.3) * (0.35 + 0.65 * vnoise(tau * 1.4 + k * 7.1));
+  const slow = 0.3 * Math.sin(TAU * 3.1 * tau + k * 0.7);
+  const fast = 0.35 * (vnoise(tau * 40 + k * 13.7) - 0.5) * 2;
+  return alpha + slow + fast;
+}
+function eegHover(c: Ctx) {
+  if (!c.mouseOn) return -1;
+  let best = -1;
+  let bd = 0.006;
+  for (let k = 0; k < E1020.length; k++) {
+    const [x, y] = eegPos(k);
+    const d = (x - c.mx) ** 2 + (y - c.my) ** 2;
+    if (d < bd) {
+      bd = d;
+      best = k;
+    }
+  }
+  return best;
+}
+const eeg: Shape = {
+  aspect: M_A,
+  point(i, c, o) {
+    const now = c.reduced ? 0.4 : c.t / 1000;
+    const hov = eegHover(c);
+    const r = c.seed3[i];
+    if (r < 0.12) {
+      // head from above: outline, nose, ears
+      const u = c.seed[i];
+      let x: number, y: number;
+      if (u < 0.78) {
+        const ang = (u / 0.78) * TAU;
+        x = EEG_HX + Math.cos(ang) * EEG_R;
+        y = EEG_HY + Math.sin(ang) * EEG_R;
+      } else if (u < 0.9) {
+        const v = (u - 0.78) / 0.12;
+        const side = v < 0.5 ? -1 : 1;
+        const w = (v < 0.5 ? v : v - 0.5) * 2;
+        x = EEG_HX + side * 0.07 * (1 - w);
+        y = EEG_HY - EEG_R + 0.012 - w * 0.07 + (1 - w) * 0.0;
+      } else {
+        const v = (u - 0.9) / 0.1;
+        const side = v < 0.5 ? -1 : 1;
+        const ang = ((v < 0.5 ? v : v - 0.5) * 2 - 0.5) * 2.2;
+        x = EEG_HX + side * (EEG_R + 0.035 * Math.cos(ang));
+        y = EEG_HY + 0.09 * Math.sin(ang);
+      }
+      set(o, x, y, 0.6, 0.15, 0.6);
+    } else if (r < 0.5) {
+      // electrodes, brightness following their own signal
+      const k = i % E1020.length;
+      const [ex2, ey2] = eegPos(k);
+      const v = clamp01(0.5 + 0.4 * eegSig(k, now));
+      const h = k === hov ? 1 : 0;
+      const ang = c.seed[i] * TAU;
+      const rad = Math.sqrt(c.seed2[i]) * (0.022 + 0.01 * h);
+      set(o, ex2 + Math.cos(ang) * rad, ey2 + Math.sin(ang) * rad, 0.6 + 0.5 * v + 0.3 * h, Math.max(v, h), 0.35 + 0.6 * Math.max(v, h));
+    } else {
+      // five channels scrolling, newest sample on the right
+      const row = i % EEG_TR.length;
+      const k = EEG_TR[row];
+      const u = c.seed[i];
+      const tau = now - (1 - u) * 1.2;
+      const v = eegSig(k, tau);
+      const h = hov === k ? 1 : hov >= 0 ? 0.35 : 0.7;
+      set(o, EEG_TX0 + u * (EEG_TX1 - EEG_TX0), eegTraceY(row) - v * 0.06, 0.55 + 0.25 * h, 0.2 + 0.75 * clamp01(u * u * h), (0.35 + 0.6 * u) * (0.5 + 0.5 * h));
+    }
+  },
+  decor(g, m, c, p, a) {
+    const s = fs(m, 0.032);
+    const hov = eegHover(c);
+    EEG_TR.forEach((k, row) => {
+      txt(g, E1020[k][0], X(m, EEG_TX0 - 0.03), Y(m, eegTraceY(row)), k === hov ? p.warm : p.dim, s, MONO, 'right', a);
+      const [ex2, ey2] = eegPos(k);
+      txt(g, E1020[k][0], X(m, ex2), Y(m, ey2 + 0.048), k === hov ? p.warm : p.dim, s * 0.85, MONO, 'center', a * 0.8);
+    });
+    if (hov >= 0 && !EEG_TR.includes(hov)) {
+      const [ex2, ey2] = eegPos(hov);
+      txt(g, E1020[hov][0], X(m, ex2), Y(m, ey2 + 0.048), p.warm, s * 0.85, MONO, 'center', a);
+    }
+    const y = Y(m, 0.93);
+    seg(g, X(m, EEG_TX1 - (0.2 / 1.2) * (EEG_TX1 - EEG_TX0)), y, X(m, EEG_TX1), y, p.dim, a * 0.8);
+    txt(g, '200 ms', X(m, EEG_TX1), y + s * 1.2, p.dim, s, MONO, 'right', a);
+    txt(g, 'hover an electrode', X(m, EEG_HX), Y(m, 0.04), p.dim, s, MONO, 'center', a * 0.8);
+  },
+};
+
+/* ---------- meg: a current dipole in cortex and the magnetic field the sensors pick up ---------- */
+const MEG_CX = 0.8,
+  MEG_CY = 0.6,
+  MEG_R = 0.26,
+  MEG_SR = 0.4,
+  MEG_NS = 28;
+const MEG_LINES = [0.07, 0.12, 0.18, 0.25, 0.33, 0.42];
+const megSensor = (k: number): [number, number, number] => {
+  const ang = -Math.PI + 0.22 + (k / (MEG_NS - 1)) * (Math.PI - 0.44);
+  return [Math.cos(ang), Math.sin(ang), ang];
+};
+function megSource(c: Ctx) {
+  const dx = MEG_CX + 0.04;
+  const dy = MEG_CY - 0.06;
+  let phi = c.reduced ? 0.3 : c.t * 0.00035;
+  if (c.mouseOn && c.mx > -0.2 && c.mx < M_A + 0.2 && c.my > -0.2 && c.my < 1.2) phi = Math.atan2(c.my - dy, c.mx - dx);
+  const str = c.reduced ? 1 : 0.8 + 0.2 * Math.sin(c.t * 0.004);
+  return { dx, dy, phi, str };
+}
+const meg: Shape = {
+  aspect: M_A,
+  point(i, c, o) {
+    const S = megSource(c);
+    const mxv = Math.cos(S.phi);
+    const myv = Math.sin(S.phi);
+    const r = c.seed3[i];
+    if (r < 0.12) {
+      // head in profile: skull outline and nose, facing right
+      const u = c.seed[i];
+      if (u < 0.86) {
+        const ang = (u / 0.86) * TAU;
+        set(o, MEG_CX + Math.cos(ang) * MEG_R, MEG_CY + Math.sin(ang) * MEG_R * 1.05, 0.55, 0.15, 0.55);
+      } else {
+        const v = (u - 0.86) / 0.14;
+        const tri = v < 0.5 ? v * 2 : (1 - v) * 2;
+        set(o, MEG_CX + MEG_R * 0.97 + tri * 0.05, MEG_CY + 0.02 + v * 0.1, 0.55, 0.15, 0.55);
+      }
+    } else if (r < 0.32) {
+      // the helmet of sensors; each lights with the radial field it measures
+      const k = i % MEG_NS;
+      const [ux, uy] = megSensor(k);
+      const along = c.seed[i];
+      const sx = MEG_CX + ux * (MEG_SR - 0.025 + along * 0.05);
+      const sy = MEG_CY + uy * (MEG_SR - 0.025 + along * 0.05);
+      const rx = sx - S.dx;
+      const ry = sy - S.dy;
+      const rr = Math.hypot(rx, ry);
+      const hx = rx / rr;
+      const hy = ry / rr;
+      const md = mxv * hx + myv * hy;
+      const bx = (3 * md * hx - mxv) / (rr * rr * rr);
+      const by = (3 * md * hy - myv) / (rr * rr * rr);
+      const br = Math.tanh((bx * ux + by * uy) * 0.012 * S.str);
+      set(o, sx + (c.seed2[i] - 0.5) * 0.012, sy + (c.seed2[i] - 0.5) * 0.012, 0.6 + 0.6 * Math.abs(br), 0.5 + 0.5 * br, 0.3 + 0.65 * Math.abs(br));
+    } else {
+      // field lines r = L sin²θ, particles flowing along them
+      const li = i % MEG_LINES.length;
+      const L = MEG_LINES[li] * (0.85 + 0.15 * S.str);
+      const side = (i >> 3) & 1 ? 1 : -1;
+      const th = frac(c.seed[i] + (c.reduced ? 0 : c.t * 0.00009 / (0.4 + L))) * Math.PI;
+      const rad = L * Math.sin(th) ** 2;
+      const al = rad * Math.cos(th);
+      const pe = rad * Math.sin(th) * side;
+      const x = S.dx + al * mxv - pe * myv;
+      const y = S.dy + al * myv + pe * mxv;
+      set(o, x, y, 0.5, 0.35 + 0.15 * side, (0.6 - li * 0.07) * Math.sin(th) ** 0.5);
+    }
+  },
+  decor(g, m, c, p, a) {
+    const S = megSource(c);
+    const s = fs(m, 0.032);
+    const x0 = X(m, S.dx - Math.cos(S.phi) * 0.05);
+    const y0 = Y(m, S.dy - Math.sin(S.phi) * 0.05);
+    const x1 = X(m, S.dx + Math.cos(S.phi) * 0.05);
+    const y1 = Y(m, S.dy + Math.sin(S.phi) * 0.05);
+    g.globalAlpha = a;
+    g.strokeStyle = p.warm;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(x0, y0);
+    g.lineTo(x1, y1);
+    g.stroke();
+    g.fillStyle = p.warm;
+    g.beginPath();
+    g.arc(x1, y1, 3, 0, TAU);
+    g.fill();
+    g.lineWidth = 1;
+    const [ux, uy] = megSensor(0);
+    txt(g, 'sensors', X(m, MEG_CX + ux * (MEG_SR + 0.05)), Y(m, MEG_CY + uy * (MEG_SR + 0.05)), p.dim, s, MONO, 'right', a);
+    txt(g, 'neural current', X(m, S.dx), Y(m, MEG_CY + MEG_R + 0.07), p.dim, s, MONO, 'center', a);
+    const lx = X(m, 0.06);
+    txt(g, 'field out', lx + 14, Y(m, 0.08), p.dim, s, MONO, 'left', a);
+    txt(g, 'field in', lx + 14, Y(m, 0.08) + s * 1.7, p.dim, s, MONO, 'left', a);
+    g.globalAlpha = a;
+    g.fillStyle = p.warm;
+    g.beginPath();
+    g.arc(lx + 4, Y(m, 0.08), 3.5, 0, TAU);
+    g.fill();
+    g.fillStyle = p.cool;
+    g.beginPath();
+    g.arc(lx + 4, Y(m, 0.08) + s * 1.7, 3.5, 0, TAU);
+    g.fill();
+    txt(g, 'move the cursor to turn the source', X(m, M_A - 0.04), Y(m, 0.97), p.dim, s, MONO, 'right', a * 0.8);
+  },
+};
+
+/* ---------- fnirs: near-infrared light through the head, and the haemodynamic response ---------- */
+const FN_SX = 0.2,
+  FN_DX = 0.72,
+  FN_TOP = 0.22;
+const FN_LAYERS = [0.22, 0.33, 0.42];
+const FN_X0 = 1.0,
+  FN_X1 = 1.55,
+  FN_BASE = 0.66,
+  FN_AMP = 0.38;
+const gam = (s: number, pk: number) => (s <= 0 ? 0 : Math.pow(s / pk, pk) * Math.exp(pk - s));
+const hrf = (s: number) => gam(s, 5) - 0.16 * gam(s, 13);
+const fnX = (s: number) => FN_X0 + (s / 20) * (FN_X1 - FN_X0);
+const fnSweep = (c: Ctx) => 20 * sweepOf(c, 9000, 0.8);
+const fnirs: Shape = {
+  aspect: M_A,
+  point(i, c, o) {
+    const sNow = fnSweep(c);
+    const act = clamp01(hrf(sNow));
+    const r = c.seed3[i];
+    if (r < 0.12) {
+      // tissue layers: scalp, skull, CSF
+      const k = i % 3;
+      set(o, 0.06 + c.seed[i] * 0.82, FN_LAYERS[k] + (c.seed2[i] - 0.5) * 0.006, 0.5, 0.12, 0.4 - k * 0.08);
+    } else if (r < 0.4) {
+      // folded cortex, warming where the light probes it as blood oxygen rises
+      const x = 0.06 + c.seed[i] * 0.82;
+      const surf = 0.5 + 0.035 * Math.sin(x * 22);
+      const y = surf + c.seed2[i] * 0.22;
+      const hot = act * gauss(x, (FN_SX + FN_DX) / 2, 0.11) * (1 - c.seed2[i] * 0.7);
+      set(o, x, y, 0.5 + 0.6 * hot, 0.12 + 0.85 * hot, 0.22 + 0.6 * hot);
+    } else if (r < 0.7) {
+      // photons on the banana-shaped path from source to detector
+      const u = frac(c.seed[i] + (c.reduced ? 0 : c.t * 0.00021));
+      const bulge = Math.sin(Math.PI * u);
+      const x = lerp(FN_SX, FN_DX, u) + (c.seed2[i] - 0.5) * 0.06 * bulge;
+      const y = FN_TOP + 0.27 * bulge + (hash(i * 1.9) - 0.5) * 0.08 * bulge;
+      set(o, x, y, 0.55, 0.72, 0.25 + 0.5 * bulge);
+    } else {
+      // HbO rises, HbR dips a little later
+      const hb = (i & 1) === 0;
+      const s = c.seed[i] * 20;
+      const v = hb ? hrf(s) : -0.32 * hrf(s - 1);
+      set(o, fnX(s), FN_BASE - v * FN_AMP + (c.seed2[i] - 0.5) * 0.008, hb ? 0.9 : 0.75, hb ? 0.95 : 0.1, s > sNow ? 0 : 0.85);
+    }
+  },
+  decor(g, m, c, p, a) {
+    const s = fs(m, 0.032);
+    ['scalp', 'skull', 'cortex'].forEach((w, k) => txt(g, w, X(m, 0.02), Y(m, k === 2 ? 0.62 : (FN_LAYERS[k] + FN_LAYERS[k + 1]) / 2), p.dim, s, MONO, 'left', a));
+    g.globalAlpha = a;
+    g.fillStyle = p.warm;
+    g.beginPath();
+    g.arc(X(m, FN_SX), Y(m, FN_TOP) - 6, 5, 0, TAU);
+    g.fill();
+    g.strokeStyle = p.text;
+    g.beginPath();
+    g.arc(X(m, FN_DX), Y(m, FN_TOP) - 6, 5, 0, TAU);
+    g.stroke();
+    txt(g, 'light source', X(m, FN_SX), Y(m, FN_TOP) - 20, p.dim, s, MONO, 'center', a);
+    txt(g, 'detector', X(m, FN_DX), Y(m, FN_TOP) - 20, p.dim, s, MONO, 'center', a);
+    // stimulus period and axis
+    g.globalAlpha = a * 0.12;
+    g.fillStyle = p.text;
+    g.fillRect(X(m, fnX(0)), Y(m, FN_BASE - FN_AMP - 0.05), fnX(5) * m.sx - fnX(0) * m.sx, (FN_AMP + 0.1) * m.sy);
+    txt(g, 'stimulus', X(m, fnX(2.5)), Y(m, FN_BASE - FN_AMP - 0.08), p.dim, s, MONO, 'center', a);
+    seg(g, X(m, FN_X0), Y(m, FN_BASE), X(m, FN_X1), Y(m, FN_BASE), p.dim, a * 0.6);
+    [0, 10, 20].forEach((sec) => txt(g, sec === 20 ? '20 s' : String(sec), X(m, fnX(sec)), Y(m, FN_BASE + 0.2), p.dim, s, MONO, 'center', a));
+    txt(g, 'HbO', X(m, fnX(7.5)), Y(m, FN_BASE - FN_AMP * 0.92), p.warm, s, MONO, 'left', a, 500);
+    txt(g, 'HbR', X(m, fnX(8)), Y(m, FN_BASE + 0.15), p.cool, s, MONO, 'left', a, 500);
+  },
+};
+
+/* ---------- eyetrack: the visual-world paradigm; looks follow the unfolding word ---------- */
+const ET_BOX = [
+  { w: 'beaker', x: 0.27, y: 0.28 },
+  { w: 'beetle', x: 0.73, y: 0.28 },
+  { w: 'speaker', x: 0.27, y: 0.74 },
+  { w: 'carriage', x: 0.73, y: 0.74 },
+];
+const ET_HW = 0.17,
+  ET_HH = 0.16;
+const ET_X0 = 1.06,
+  ET_X1 = 1.56,
+  ET_BASE = 0.84,
+  ET_H = 0.62;
+const etPhase = (c: Ctx) => (c.reduced ? 0.8 : frac(c.t / 7600));
+const etMs = (ph: number) => clamp01((ph - 0.12) / 0.72) * 1000;
+const etTarget = (ms: number) => 0.06 + 0.74 * sig((ms - 520) / 70);
+const etComp = (ms: number) => 0.06 + 0.38 * sig((ms - 330) / 50) * (1 - sig((ms - 600) / 60));
+function etGaze(c: Ctx): [number, number] {
+  if (c.mouseOn && c.mx > 0 && c.mx < 1 && c.my > 0 && c.my < 1) return [c.mx, c.my];
+  const ph = etPhase(c);
+  const stops: [number, number, number][] = [
+    [0, 0.5, 0.51],
+    // land just below each word so the gaze does not hide it
+    [0.3, ET_BOX[1].x, ET_BOX[1].y + 0.075],
+    [0.5, ET_BOX[0].x, ET_BOX[0].y + 0.075],
+    [0.92, 0.5, 0.51],
+  ];
+  let k = stops.length - 1;
+  while (k > 0 && ph < stops[k][0]) k--;
+  const prev = stops[(k + stops.length - 1) % stops.length];
+  const cur = stops[k];
+  const tr = smooth((ph - cur[0]) / 0.035);
+  // small fixational jitter
+  const jx = c.reduced ? 0 : (vnoise(c.t * 0.004) - 0.5) * 0.012;
+  const jy = c.reduced ? 0 : (vnoise(c.t * 0.004 + 9) - 0.5) * 0.012;
+  return [lerp(prev[1], cur[1], tr) + jx, lerp(prev[2], cur[2], tr) + jy];
+}
+const eyetrack: Shape = {
+  aspect: M_A,
+  point(i, c, o) {
+    const [gx, gy] = etGaze(c);
+    const r = c.seed3[i];
+    if (r < 0.15) {
+      // the gaze: a bright dot inside a soft ring
+      const ang = c.seed[i] * TAU + (c.reduced ? 0 : c.t * 0.002);
+      const rad = c.seed2[i] < 0.55 ? Math.sqrt(c.seed2[i] / 0.55) * 0.022 : 0.045 + (c.seed2[i] - 0.55) * 0.02;
+      set(o, gx + Math.cos(ang) * rad, gy + Math.sin(ang) * rad, c.seed2[i] < 0.55 ? 1.0 : 0.6, 1, c.seed2[i] < 0.55 ? 0.95 : 0.5);
+    } else if (r < 0.4) {
+      // four pictures; the one being looked at lights up
+      const k = i & 3;
+      const B = ET_BOX[k];
+      const look = inBox(gx, gy, B.x, B.y, ET_HW, ET_HH) ? 1 : 0;
+      const [x, y] = rectPerim(c.seed[i], B.x - ET_HW, B.y - ET_HH, B.x + ET_HW, B.y + ET_HH);
+      set(o, x, y, 0.55 + 0.35 * look, 0.15 + 0.8 * look, 0.4 + 0.5 * look);
+    } else {
+      // proportion of looks over time: target, competitor, unrelated
+      const ms = c.seed[i] * 1000;
+      const now = etMs(etPhase(c));
+      const g = c.seed2[i];
+      const kind = g < 0.45 ? 0 : g < 0.8 ? 1 : 2;
+      const v = kind === 0 ? etTarget(ms) : kind === 1 ? etComp(ms) : 0.06;
+      set(
+        o,
+        ET_X0 + (ms / 1000) * (ET_X1 - ET_X0),
+        ET_BASE - v * ET_H + (hash(i * 3.3) - 0.5) * 0.008,
+        kind === 0 ? 0.9 : 0.7,
+        kind === 0 ? 1 : kind === 1 ? 0.45 : 0.08,
+        ms > now ? 0 : kind === 2 ? 0.45 : 0.85,
+      );
+    }
+  },
+  decor(g, m, c, p, a) {
+    const s = fs(m, 0.032);
+    const [gx, gy] = etGaze(c);
+    const ph = etPhase(c);
+    ET_BOX.forEach((B) => {
+      const look = inBox(gx, gy, B.x, B.y, ET_HW, ET_HH);
+      txt(g, B.w, X(m, B.x), Y(m, B.y), look ? p.warm : p.text, fs(m, 0.05, 11, 19), SERIF, 'center', a * (look ? 1 : 0.7));
+    });
+    if (ph < 0.12) txt(g, '+', X(m, 0.5), Y(m, 0.51), p.text, fs(m, 0.05, 12, 20), SANS, 'center', a);
+    const ms = etMs(ph);
+    const heard = ph < 0.12 ? '…' : 'beaker'.slice(0, Math.max(1, Math.ceil((ms / 520) * 6)));
+    txt(g, `“Click on the ${heard}${ms < 520 && ph >= 0.12 ? '…' : ''}”`, X(m, 0.5), Y(m, 0.98), p.dim, s, MONO, 'center', a);
+    seg(g, X(m, ET_X0), Y(m, ET_BASE + 0.02), X(m, ET_X1), Y(m, ET_BASE + 0.02), p.dim, a * 0.6);
+    seg(g, X(m, ET_X0), Y(m, ET_BASE + 0.02), X(m, ET_X0), Y(m, ET_BASE - ET_H - 0.04), p.dim, a * 0.6);
+    txt(g, 'looks to…', X(m, ET_X0), Y(m, ET_BASE - ET_H - 0.08), p.dim, s, MONO, 'left', a);
+    txt(g, '1000 ms', X(m, ET_X1), Y(m, ET_BASE + 0.08), p.dim, s, MONO, 'right', a);
+    txt(g, 'target', X(m, ET_X1), Y(m, ET_BASE - etTarget(1000) * ET_H - 0.05), p.warm, s, MONO, 'right', a * clamp01(ms / 700));
+    txt(g, 'competitor', X(m, lerp(ET_X0, ET_X1, 0.5)), Y(m, ET_BASE - etComp(480) * ET_H - 0.05), p.text, s, MONO, 'center', a * clamp01((ms - 300) / 200));
+    txt(g, 'move the cursor over the pictures', X(m, 0.5), Y(m, 0.03), p.dim, s, MONO, 'center', a * 0.8);
+  },
+};
+
 export function createShapes(): Record<string, Shape> {
-  return { scatter, wave, spectrogram, syllables, root, lexicon, erp, staff, stream, rhythm, wordorder, map, drift, paper, text404 };
+  return { scatter, wave, spectrogram, syllables, root, lexicon, erp, staff, stream, rhythm, wordorder, map, drift, paper, text404, behav, eeg, meg, fnirs, eyetrack };
 }

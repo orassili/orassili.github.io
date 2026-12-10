@@ -2,41 +2,51 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { PageCtx } from '../main';
 import type { Cleanup } from '../fx';
 
+/**
+ * The research page has two scroll-driven sections (projects, then methods).
+ * Each has its own sticky stage and label; the particle field takes the shape
+ * of whichever item is in view and lives on that section's stage.
+ */
 export function initResearch({ field }: PageCtx): Cleanup {
   const head = document.querySelector('[data-head-stage]');
-  const stage = document.querySelector('[data-research-stage]');
-  const layout = document.querySelector('[data-research-layout]');
-  const projects = Array.from(document.querySelectorAll<HTMLElement>('.project'));
-  const num = document.querySelector<HTMLElement>('[data-label-num]');
-  const name = document.querySelector<HTMLElement>('[data-label-name]');
   const mq = window.matchMedia('(max-width: 900px)');
-  field.ensure('root');
-  field.ensure('wordorder');
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-research-layout]')).map((layout) => ({
+    layout,
+    stage: layout.querySelector('[data-research-stage]'),
+    items: Array.from(layout.querySelectorAll<HTMLElement>('.project')),
+    num: layout.querySelector<HTMLElement>('[data-label-num]'),
+    name: layout.querySelector<HTMLElement>('[data-label-name]'),
+  }));
+  ['root', 'wordorder'].forEach((s) => field.ensure(s));
   field.setStage(head);
   field.show('spectrogram');
 
-  let current = -1;
-  let mix = 0;
+  let cur: { g: number; k: number } | null = null;
+  let mix = 0; // header → first section's stage
   const updateStage = () => {
-    if (mq.matches) {
-      const vis = current >= 0 ? projects[current].querySelector('.project__visual') : null;
-      field.setStage(vis || head);
-    } else field.setStage(head, stage, mix);
+    if (!cur) return field.setStage(head);
+    const G = groups[cur.g];
+    if (mq.matches) field.setStage(G.items[cur.k].querySelector('.project__visual') || head);
+    else if (cur.g === 0) field.setStage(head, G.stage, mix);
+    else field.setStage(G.stage);
   };
-  const activate = (k: number) => {
-    current = k;
-    const p = projects[k];
-    field.show(k >= 0 ? p.dataset.shape || 'scatter' : 'spectrogram');
-    if (k >= 0) {
-      if (num) num.textContent = `${String(k + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}`;
-      if (name) name.textContent = p.dataset.name || '';
+  const activate = (g: number, k: number) => {
+    cur = k < 0 ? null : { g, k };
+    if (!cur) {
+      field.show('spectrogram');
+      return updateStage();
     }
+    const G = groups[g];
+    const it = G.items[k];
+    field.show(it.dataset.shape || 'scatter');
+    if (G.num) G.num.textContent = `${String(k + 1).padStart(2, '0')} / ${String(G.items.length).padStart(2, '0')}`;
+    if (G.name) G.name.textContent = it.dataset.name || '';
     updateStage();
   };
 
-  if (layout) {
+  if (groups[0]) {
     ScrollTrigger.create({
-      trigger: layout,
+      trigger: groups[0].layout,
       start: 'top 85%',
       end: 'top 5%',
       onUpdate: (self) => {
@@ -45,17 +55,19 @@ export function initResearch({ field }: PageCtx): Cleanup {
       },
     });
   }
-  projects.forEach((p, k) => {
-    ScrollTrigger.create({
-      trigger: p,
-      start: 'top 55%',
-      end: 'bottom 55%',
-      onToggle: (self) => {
-        if (self.isActive) activate(k);
-        else if (k === 0 && self.direction < 0) activate(-1);
-      },
-    });
-  });
+  groups.forEach((G, g) =>
+    G.items.forEach((it, k) =>
+      ScrollTrigger.create({
+        trigger: it,
+        start: 'top 55%',
+        end: 'bottom 55%',
+        onToggle: (self) => {
+          if (self.isActive) activate(g, k);
+          else if (g === 0 && k === 0 && self.direction < 0) activate(0, -1);
+        },
+      }),
+    ),
+  );
   const onMq = () => updateStage();
   mq.addEventListener('change', onMq);
   return () => mq.removeEventListener('change', onMq);

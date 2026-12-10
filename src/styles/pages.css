@@ -1612,3 +1612,13 @@ body:has(.nav.is-hidden) .pubs-tools {
 .nf__text .btn-row {
   margin-top: 2rem;
 }
+
+/* Scientific methodology (research page) */
+.methodology__intro {
+  max-width: 62ch;
+  margin-top: 1rem;
+}
+.methodology .research-layout {
+  margin-top: clamp(1.5rem, 4vw, 3rem);
+}
+

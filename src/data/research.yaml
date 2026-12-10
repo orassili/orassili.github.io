@@ -87,6 +87,41 @@ projects:
     methods: [Target detection, Reaction times, Within-subject design]
     pubs: [rassili2020ejn, rassili2019msc]
 
+# Scientific methodology: one interactive illustration per method.
+# Shapes: behav | eeg | meg | fnirs | eyetrack
+methodologyIntro: "Each question calls for the right window onto the mind. Behaviour tells us what listeners do; EEG and MEG tell us when, to the millisecond; fNIRS shows where blood flow follows neural effort; eye movements reveal which words compete as speech unfolds. Move your cursor over the illustrations: the particles react, and some of them answer back."
+methodology:
+  - key: behav
+    shape: behav
+    title: Behavioural experiments
+    label: Behaviour
+    summary: "Reaction times and accuracy are the backbone of psycholinguistics. Discrimination, repetition priming, target detection, sentence judgement and artificial-language learning tasks show what listeners do with speech, and how fast. I programme them for the lab and the web and model every trial with mixed-effects and Bayesian statistics."
+    uses: [Reaction times and accuracy, Priming and discrimination, Online testing, PsychoPy · Labvanced · E-Prime]
+  - key: eeg
+    shape: eeg
+    title: Electroencephalography (EEG)
+    label: EEG
+    summary: "Electrodes on the scalp record the brain's electrical activity with millisecond precision. Event-related potentials such as the mismatch negativity reveal whether a difference in sound is registered automatically or only with attention, and when a word is accessed. EEG has been my core neural method from my MSc to my postdoc."
+    uses: [Event-related potentials (MMN), Peak and latency analysis, Cluster-based statistics, EEGLAB · ERPLAB · FieldTrip · MNE]
+  - key: meg
+    shape: meg
+    title: Magnetoencephalography (MEG)
+    label: MEG
+    summary: "Neural currents produce tiny magnetic fields that pass undistorted through the skull. MEG measures them with the same millisecond timing as EEG but locates their sources more precisely, which makes it ideal for asking where and when speech is processed in cortex."
+    uses: [Millisecond timing, Source localisation, Trained at BCBL]
+  - key: fnirs
+    shape: fnirs
+    title: Functional near-infrared spectroscopy (fNIRS)
+    label: fNIRS
+    summary: "Near-infrared light passes through the scalp and skull, and the amount that returns depends on oxygenated and deoxygenated haemoglobin in the cortex below. Silent, tolerant of movement and comfortable for children, fNIRS tracks the slower haemodynamic response that follows neural activity, and pairs well with EEG."
+    uses: [HbO and HbR, Quiet and child-friendly, Combined with EEG]
+  - key: eyetrack
+    shape: eyetrack
+    title: Eye-tracking
+    label: Eye-tracking
+    summary: "Where listeners look while they hear a word shows which candidates they are considering, moment by moment. In the visual-world paradigm, looks to a 'beetle' while hearing 'beaker' reveal lexical competition as the word unfolds, long before the listener responds."
+    uses: [Visual-world paradigm, Fixation proportions over time, EyeLink 1000 / 2K]
+
 methods:
   - group: Experimental
     items: [Behavioural psycholinguistics, EEG / ERP, fNIRS, Eye-tracking (EyeLink 1000/2K), Trained in MEG · fMRI · TMS]
