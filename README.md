@@ -51,7 +51,7 @@ npm run dev      # then open http://localhost:4321
 
 ## Publishing
 
-The repository should be called **`<your-username>.github.io`**. The site then lives at `https://<your-username>.github.io`.
+Live at **https://orassili.github.io**. The repository is `orassili/orassili.github.io`, owned by the free GitHub organisation `orassili` (which belongs to the personal account `elldorado12`). A Pages address is always `<account-or-organisation>.github.io`.
 
 One-time setup on GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**. After that, every push to `main` publishes the site (see `.github/workflows/deploy.yml`).
 
