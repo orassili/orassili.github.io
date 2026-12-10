@@ -77,7 +77,8 @@ export function initHome({ field }: PageCtx): Cleanup {
         word.lang = g.lang === 'Arabic' || g.lang === 'Darija' ? 'ar' : '';
         word.classList.toggle('is-script-arabic', /[؀-ۿ]/.test(script));
         word.classList.toggle('is-script-tifinagh', /[ⴰ-⵿]/.test(script));
-        lang.textContent = g.script ? `${g.lang} · ${g.word.toLowerCase()}` : g.lang;
+        // a greeting in Arabic script speaks for itself: no language name, no transliteration
+        lang.textContent = g.script ? '' : g.lang;
         word.classList.remove('is-out');
         lang.classList.remove('is-out');
       }, 480);
